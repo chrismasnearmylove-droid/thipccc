@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Đấu Trường Trắc Nghiệm PCCC & CNCH — 20 Bộ Đề Trực Tuyến</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PeerJS cho kết nối nhiều thiết bị thời gian thực không cần backend riêng -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .option-btn {
+            transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .option-btn:active {
+            transform: scale(0.97);
+        }
+        /* Hiệu ứng nhịp tim đếm ngược 5 giây */
+        @keyframes pulseFast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .animate-countdown {
+            animation: pulseFast 0.5s infinite;
+        }
+        /* Thanh cuộn tinh gọn */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#090d16] to-black">
+
+    <!-- ==================== THANH TIÊU ĐỀ (HEADER) ==================== -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/25">
+                    <i class="fa-solid fa-fire-extinguisher text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">
+                        ĐẤU TRƯỜNG PCCC & CNCH
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium">
+                        20 Bộ Đề Ngẫu Nhiên • Phản Xạ 5s • Bảng Xếp Hạng Trực Tiếp
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openBankModal()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-database text-amber-400"></i>
+                    <span class="hidden sm:inline">Ngân hàng</span>
+                    <span id="badge-bank-count" class="px-1.5 py-0.5 text-[11px] rounded-md bg-amber-500/20 text-amber-300 font-mono-num">200 câu</span>
+                </button>
+                <button id="btn-home-nav" onclick="confirmReturnHome()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs sm:text-sm font-semibold text-rose-300 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Thoát phòng</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== THÔNG BÁO TOAST ==================== -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+        <!-- 1. MÀN HÌNH CHỌN VAI TRÒ (LANDING) -->
+        <section id="view-landing" class="space-y-8 my-auto py-4">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-bolt"></i> Hệ Thống Thi Trực Tuyến Thời Gian Thực
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+                    Sẵn Sàng Bứt Phá <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500">Tốc Độ & Chính Xác</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                    Ngân hàng 200 câu hỏi được chia tự động thành <strong class="text-slate-200">20 bộ đề</strong> (mỗi bộ 10 câu ngẫu nhiên). Chủ phòng quay chọn đề và điều khiển nhịp thi; thí sinh có <strong class="text-amber-400">5 giây đếm ngược</strong> chuẩn bị trước khi cổng nhận đáp án mở và tính giờ phản xạ!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <!-- Thẻ Chủ Phòng -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-amber-500/30 hover:border-amber-400/70 transition flex flex-col justify-between shadow-2xl shadow-amber-950/20">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 text-2xl">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-white">Tôi Là Chủ Phòng</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Tạo phòng thi, nhận mã QR mời thí sinh, quay vòng quay chọn 1 trong 20 bộ đề, bấm bắt đầu từng câu hỏi và chiếu bảng xếp hạng trực tiếp.
+                        </p>
+                        <ul class="text-xs text-slate-300 space-y-2 pt-2">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Vòng quay may mắn chọn ngẫu nhiên 1 trong 20 bộ đề</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Đồng hồ 5s đếm ngược chống bấm sớm</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Bảng xếp hạng cập nhật ngay sau mỗi câu</li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-6 space-y-3">
+                        <button onclick="initHostRoom(false)" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-tower-broadcast"></i> Tạo Phòng Thi Trực Tuyến
+                        </button>
+                        <button onclick="initHostRoom(true)" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 font-semibold text-xs transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-robot text-cyan-400"></i> Chơi thử 1 máy (Kèm 4 đối thủ AI giả lập)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thẻ Thí Sinh -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-cyan-500/30 hover:border-cyan-400/70 transition flex flex-col justify-between shadow-2xl shadow-cyan-950/20">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 text-2xl">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-white">Tôi Là Thí Sinh</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Quét mã QR từ màn hình Chủ phòng hoặc nhập mã phòng 4 số bên dưới để tham gia thi đấu trên điện thoại / máy tính.
+                        </p>
+
+                        <div class="space-y-3 pt-2">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Mã Phòng (4 chữ số)</label>
+                                <input id="input-join-code" type="text" maxlength="6" placeholder="Ví dụ: 4829" class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white font-mono-num text-lg tracking-widest uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Họ Tên / Đơn Vị Của Bạn</label>
+                                <input id="input-player-name" type="text" maxlength="28" placeholder="Ví dụ: Nguyễn Văn A - Đội 1" class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white text-sm font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6">
+                        <button onclick="joinAsPlayer()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-base shadow-lg shadow-cyan-500/25 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i> Vào Phòng Thi Ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MÀN HÌNH PHÒNG CHỜ & CHỌN BỘ ĐỀ (CHỦ PHÒNG) -->
+        <section id="view-host-lobby" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Cột trái: Thông tin phòng & QR -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Phòng Đang Mở
+                        </span>
+                        <span id="host-mode-badge" class="text-xs font-semibold text-slate-400">Chế độ Trực tuyến</span>
+                    </div>
+
+                    <div class="text-center space-y-3 bg-slate-950/80 rounded-2xl p-5 border border-slate-800">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Mã Phòng Tham Gia</p>
+                        <div class="flex items-center justify-center gap-3">
+                            <span id="display-room-code" class="text-4xl sm:text-5xl font-black font-mono-num tracking-widest text-amber-400">----</span>
+                            <button onclick="copyRoomLink()" title="Sao chép link mời" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+
+                        <!-- Khung hiển thị mã QR vẽ nội bộ -->
+                        <div class="flex flex-col items-center justify-center pt-1">
+                            <div class="p-3 bg-white rounded-2xl inline-block shadow-xl border-4 border-white">
+                                <canvas id="qr-canvas" width="184" height="184" class="block rounded-lg"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Trạng thái đường dẫn QR & Tùy chọn nhập URL công cộng nếu đang mở local -->
+                        <div id="qr-url-status-box" class="text-left bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div id="qr-url-badge" class="text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check"></i> Mã QR đã gắn link phòng thi tự động
+                            </div>
+                            <div id="qr-local-warning" class="hidden text-[11px] text-amber-300 leading-relaxed bg-amber-500/10 border border-amber-500/30 rounded-lg p-2">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                                Bạn đang mở file từ máy tính (<code>file://</code>) hoặc khung xem trước. Hãy dán đường dẫn trang web đã đưa lên mạng (GitHub Pages, Netlify...) vào ô dưới để điện thoại quét được QR:
+                            </div>
+                            <div class="flex gap-1.5">
+                                <input id="input-public-url" type="url" placeholder="https://ten-web-cua-ban.github.io/thi-pccc/" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-200 focus:border-cyan-400 focus:outline-none">
+                                <button onclick="updateCustomPublicUrl()" class="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold shrink-0 transition">
+                                    Cập nhật QR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách thí sinh đã vào phòng -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-300 uppercase">Thí Sinh Trong Phòng</span>
+                            <span id="lobby-player-count" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-extrabold font-mono-num">0 người</span>
+                        </div>
+                        <div id="lobby-players-list" class="max-h-36 overflow-y-auto flex flex-wrap gap-2 p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 min-h-[60px]">
+                            <span class="text-xs text-slate-500 italic">Đang chờ thí sinh quét mã QR hoặc nhập mã phòng...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Quay chọn 1 trong 20 bộ đề & Thời gian trả lời -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm">2</span>
+                                    Chủ Phòng Quay Chọn Bộ Đề (20 Đề)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Mỗi đề gồm 10 câu ngẫu nhiên trích từ 200 câu hỏi</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openDeckWheelModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-amber-500/25 flex items-center gap-1.5 transition active:scale-95">
+                                    <i class="fa-solid fa-dharmachakra fa-spin" style="animation-duration: 6s;"></i> Quay chọn đề
+                                </button>
+                                <button onclick="previewSelectedDeck()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-eye"></i> Xem 10 câu
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Lưới 20 bộ đề -->
+                        <div id="deck-selector-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 mb-5">
+                            <!-- Render bằng JS -->
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 pt-4 border-t border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold text-slate-300">Thời gian trả lời sau 5s:</label>
+                                <select id="select-answer-duration" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-amber-400 focus:outline-none">
+                                    <option value="10">10 giây / câu</option>
+                                    <option value="15" selected>15 giây / câu</option>
+                                    <option value="20">20 giây / câu</option>
+                                    <option value="30">30 giây / câu</option>
+                                </select>
+                            </div>
+                            <button onclick="regenerateDecks()" class="text-xs text-slate-400 hover:text-amber-300 font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-shuffle"></i> Xáo trộn lại 20 bộ đề
+                            </button>
+                        </div>
+
+                        <button onclick="startMatchAsHost()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-base sm:text-lg shadow-xl shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> BẮT ĐẦU THI ĐẤU (<span id="selected-deck-label">ĐỀ 01</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MÀN HÌNH PHÒNG CHỜ (THÍ SINH) -->
+        <section id="view-player-lobby" class="hidden max-w-lg mx-auto w-full">
+            <div class="glass-card rounded-3xl p-8 text-center space-y-6 border border-cyan-500/30">
+                <div class="w-20 h-20 rounded-full bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center mx-auto text-cyan-300 text-3xl animate-bounce">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="space-y-1">
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">Đã kết nối phòng <span id="player-room-badge" class="font-mono-num">----</span></span>
+                    <h2 id="player-welcome-name" class="text-2xl font-black text-white pt-2">Xin chào!</h2>
+                    <p class="text-sm text-slate-400">Vui lòng giữ màn hình này sáng. Trận đấu sẽ tự động bắt đầu ngay khi Chủ phòng quay chọn đề và phát lệnh!</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-left space-y-2 text-xs text-slate-300">
+                    <div class="font-bold text-amber-400 uppercase"><i class="fa-solid fa-circle-info mr-1"></i> Luật thi đấu:</div>
+                    <p>• Chủ phòng sẽ quay vòng quay chọn đề trực tiếp trên màn hình của bạn.</p>
+                    <p>• Câu hỏi hiện lên để MC đọc đề; khi Chủ phòng bấm <strong>Bắt đầu</strong> sẽ có <strong>5 giây đếm ngược</strong> (bạn có thể ấn nháp tự do, nút chưa sáng).</p>
+                    <p>• Hết 5 giây, cổng nhận đáp án mở và chốt cú chạm đầu tiên của bạn (thời gian phản xạ chỉ hiện sau khi bạn chốt đáp án).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3B. MÀN HÌNH XEM VÒNG QUAY CHỌN ĐỀ TRỰC TIẾP (THÍ SINH) -->
+        <section id="view-player-wheel" class="hidden max-w-lg mx-auto w-full">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-5 border border-amber-500/40 shadow-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                    <i class="fa-solid fa-crown"></i> Chủ Phòng Đang Quay Chọn Đề
+                </span>
+                <h3 class="text-xl sm:text-2xl font-black text-white">Vòng Quay Chọn Bộ Đề Thi</h3>
+
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto flex items-center justify-center">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_4px_6px_rgba(0,0,0,0.8)]">
+                        <svg width="32" height="38" viewBox="0 0 34 40" fill="none">
+                            <path d="M17 40L2 12C2 5.37258 8.71573 0 17 0C25.2843 0 32 5.37258 32 12L17 40Z" fill="#ef4444" stroke="#fef08a" stroke-width="2.5"/>
+                            <circle cx="17" cy="12" r="4.5" fill="#fef08a"/>
+                        </svg>
+                    </div>
+                    <div class="w-full h-full rounded-full p-2 bg-gradient-to-tr from-amber-500 via-yellow-300 to-orange-500 shadow-[0_0_30px_rgba(245,158,11,0.35)]">
+                        <canvas id="player-wheel-canvas" width="320" height="320" class="w-full h-full rounded-full bg-slate-950 block"></canvas>
+                    </div>
+                    <div class="absolute z-10 w-16 h-16 rounded-full bg-slate-900 border-4 border-amber-400 text-amber-300 font-black text-xs flex items-center justify-center shadow-xl">
+                        20 ĐỀ
+                    </div>
+                </div>
+
+                <div id="player-wheel-status" class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 text-sm font-bold text-amber-300">
+                    Đang chờ Chủ phòng bấm quay...
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MÀN HÌNH THI ĐẤU CHỦ PHÒNG (ĐIỀU KHIỂN & CHIẾU CÂU HỎI) -->
+        <section id="view-host-game" class="hidden space-y-5">
+            <!-- Thanh trạng thái trên cùng -->
+            <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="host-deck-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold text-xs">ĐỀ 01</span>
+                    <span class="text-sm sm:text-base font-extrabold text-white">
+                        Câu <span id="host-q-index" class="text-cyan-400 font-mono-num">1</span> / 10
+                    </span>
+                </div>
+
+                <!-- Đồng hồ trung tâm -->
+                <div id="host-timer-box" class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-950 border border-slate-700">
+                    <span id="host-phase-label" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">MC Đọc Đề</span>
+                    <span id="host-timer-value" class="text-xl sm:text-2xl font-black font-mono-num text-cyan-300">MC ĐỌC ĐỀ</span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <div class="text-[11px] text-slate-400">Đã chốt đáp án</div>
+                        <div id="host-answered-counter" class="text-sm font-black font-mono-num text-emerald-400">0 / 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khung hiển thị câu hỏi (Luôn hiện sẵn để MC đọc đề) -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden">
+                <!-- Thanh lệnh dành cho MC / Chủ phòng -->
+                <div id="host-mc-read-bar" class="bg-amber-500/15 border border-amber-500/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1 text-center sm:text-left">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+                            <i class="fa-solid fa-microphone-lines mr-1"></i> Giai đoạn 1: MC Đọc Câu Hỏi & Phương Án
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200">
+                            Câu hỏi đã hiển thị trên toàn bộ thiết bị. Sau khi MC đọc xong đề, Chủ phòng bấm nút bên cạnh để bắt đầu đếm ngược 5s!
+                        </p>
+                    </div>
+                    <button onclick="hostTriggerQuestionStart()" class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-black text-sm sm:text-base shadow-xl shadow-rose-500/25 transition transform hover:scale-105 active:scale-95 inline-flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> BẮT ĐẦU ĐẾM NGƯỢC 5S
+                    </button>
+                </div>
+
+                <!-- Nội dung câu hỏi luôn hiển thị -->
+                <div id="host-question-content" class="space-y-6">
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Nội dung câu hỏi</span>
+                        <h3 id="host-q-text" class="text-xl sm:text-3xl font-extrabold text-white leading-snug">
+                            Nội dung câu hỏi hiển thị tại đây...
+                        </h3>
+                    </div>
+
+                    <!-- 4 Phương án A B C D -->
+                    <div id="host-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Render JS -->
+                    </div>
+
+                    <!-- Thanh điều khiển nhanh cho chủ phòng -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800/80">
+                        <span id="host-status-hint" class="text-xs font-semibold text-cyan-300">
+                            <i class="fa-solid fa-microphone mr-1"></i> Đang hiển thị câu hỏi cho MC đọc đề (cổng nhận đáp án đang khóa)...
+                        </span>
+                        <button id="btn-host-finish-q" onclick="finishCurrentQuestion()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition">
+                            <i class="fa-solid fa-flag-checkered mr-1"></i> Chốt & Xem Xếp Hạng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. MÀN HÌNH THI ĐẤU THÍ SINH (ĐIỆN THOẠI / MÁY TÍNH) -->
+        <section id="view-player-game" class="hidden max-w-2xl mx-auto w-full space-y-4">
+            <!-- Header trạng thái câu hỏi -->
+            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-200">
+                    Câu <span id="player-q-index" class="text-cyan-400 font-mono-num">1</span>/10
+                </span>
+
+                <!-- Đồng hồ trạng thái (Chỉ đếm 5s, sau 5s ẩn đồng hồ chạy) -->
+                <div id="player-timer-pill" class="px-4 py-1.5 rounded-xl bg-slate-950 border border-slate-700 flex items-center gap-2">
+                    <span id="player-phase-text" class="text-[11px] font-extrabold uppercase text-cyan-400">MC ĐỌC ĐỀ</span>
+                    <span id="player-timer-num" class="text-base sm:text-lg font-black font-mono-num text-white">CHỜ BẮT ĐẦU</span>
+                </div>
+
+                <span id="player-my-score-pill" class="text-xs font-extrabold text-emerald-400 font-mono-num">
+                    Đúng: 0
+                </span>
+            </div>
+
+            <!-- Khung câu hỏi & 4 nút bấm lớn cho thí sinh (Hiện ngay để nghe MC đọc đề) -->
+            <div id="player-active-box" class="space-y-4">
+                <div class="glass-card rounded-2xl p-4 sm:p-5">
+                    <p id="player-q-text" class="text-base sm:text-lg font-bold text-white leading-snug">
+                        Câu hỏi...
+                    </p>
+                </div>
+
+                <!-- Thông báo trạng thái từng giai đoạn -->
+                <div id="player-tap-banner" class="px-4 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-xs font-bold text-center">
+                    <i class="fa-solid fa-headphones mr-1"></i> MC đang đọc đề... Chờ Chủ phòng ấn Bắt đầu để đếm ngược 5s!
+                </div>
+
+                <!-- 4 Nút đáp án cảm ứng lớn -->
+                <div id="player-options-container" class="grid grid-cols-1 gap-3">
+                    <!-- Render JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. MÀN HÌNH BẢNG XẾP HẠNG SAU MỖI CÂU HỎI & TỔNG KẾT -->
+        <section id="view-leaderboard" class="hidden max-w-4xl mx-auto w-full space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/30 shadow-2xl space-y-6">
+                <!-- Tiêu đề & Đáp án đúng của câu vừa rồi -->
+                <div class="text-center space-y-2">
+                    <span id="lb-subtitle" class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-extrabold uppercase tracking-wider">
+                        Kết Quả Sau Câu 1 / 10
+                    </span>
+                    <h2 id="lb-main-title" class="text-2xl sm:text-4xl font-black text-white">
+                        BẢNG XẾP HẠNG CẬP NHẬT
+                    </h2>
+                    <div id="lb-correct-answer-box" class="inline-block mt-2 px-4 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold">
+                        Đáp án đúng: A. ...
+                    </div>
+                </div>
+
+                <!-- Bục vinh danh Top 3 (hiện khi kết thúc câu 10) -->
+                <div id="lb-podium-container" class="hidden grid grid-cols-3 gap-3 items-end max-w-xl mx-auto pt-4 pb-2">
+                    <!-- Render JS -->
+                </div>
+
+                <!-- Bảng chi tiết thứ hạng -->
+                <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/85">
+                    <div class="grid grid-cols-12 px-4 py-3 bg-slate-900/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                        <div class="col-span-2 text-center">Hạng</div>
+                        <div class="col-span-5">Thí Sinh / Đội</div>
+                        <div class="col-span-2 text-center">Câu Vừa Rồi</div>
+                        <div class="col-span-3 text-right">Tổng Thành Tích</div>
+                    </div>
+                    <div id="lb-rows-container" class="divide-y divide-slate-800/70 max-h-96 overflow-y-auto">
+                        <!-- Render JS -->
+                    </div>
+                </div>
+
+                <!-- Điều khiển chuyển câu tiếp theo dành cho Chủ phòng -->
+                <div id="lb-host-controls" class="hidden flex flex-wrap items-center justify-center gap-4 pt-2">
+                    <button id="btn-next-question" onclick="hostPrepareNextQuestion()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base shadow-xl shadow-cyan-500/25 transition flex items-center gap-2">
+                        <span>Câu Tiếp Theo</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button id="btn-restart-lobby" onclick="returnHostToLobby()" class="hidden px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/25 transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> <span>Quay Về Chọn Bộ Đề Mới</span>
+                    </button>
+                </div>
+
+                <div id="lb-player-wait-note" class="hidden text-center text-xs text-slate-400 italic">
+                    Đang chờ Chủ phòng chuyển sang câu hỏi tiếp theo...
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL: VÒNG QUAY MAY MẮN CHỌN BỘ ĐỀ (CHỦ PHÒNG) ==================== -->
+    <div id="modal-deck-wheel" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-amber-500/40 shadow-2xl space-y-5 text-center relative">
+            <div class="flex items-center justify-between">
+                <div class="text-left">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">Dành Cho Chủ Phòng</span>
+                    <h3 class="text-xl font-black text-white mt-1">Vòng Quay Chọn Bộ Đề Thi</h3>
+                </div>
+                <button onclick="closeDeckWheelModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Vùng chứa Canvas Vòng Quay & Kim chỉ 12h -->
+            <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto flex items-center justify-center my-2">
+                <!-- Kim chỉ màu đỏ viền vàng ở đỉnh 12 giờ -->
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_4px_6px_rgba(0,0,0,0.8)]">
+                    <svg width="34" height="40" viewBox="0 0 34 40" fill="none">
+                        <path d="M17 40L2 12C2 5.37258 8.71573 0 17 0C25.2843 0 32 5.37258 32 12L17 40Z" fill="#ef4444" stroke="#fef08a" stroke-width="2.5"/>
+                        <circle cx="17" cy="12" r="4.5" fill="#fef08a"/>
+                    </svg>
+                </div>
+
+                <!-- Viền đèn vòng ngoài -->
+                <div class="w-full h-full rounded-full p-2 bg-gradient-to-tr from-amber-500 via-yellow-300 to-orange-500 shadow-[0_0_35px_rgba(245,158,11,0.35)]">
+                    <canvas id="deck-wheel-canvas" width="320" height="320" class="w-full h-full rounded-full bg-slate-950 block"></canvas>
+                </div>
+
+                <!-- Nút QUAY ngay tâm vòng quay -->
+                <button id="btn-spin-wheel-center" onclick="spinDeckWheel()" class="absolute z-10 w-20 h-20 rounded-full bg-gradient-to-br from-slate-900 to-slate-800 hover:from-amber-500 hover:to-orange-500 hover:text-slate-950 border-4 border-amber-400 text-amber-300 font-black text-sm tracking-wider shadow-2xl transition transform active:scale-90 flex flex-col items-center justify-center">
+                    <span>QUAY</span>
+                    <span class="text-[9px] font-bold opacity-80">20 ĐỀ</span>
+                </button>
+            </div>
+
+            <!-- Hiển thị kết quả quay -->
+            <div id="wheel-result-banner" class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 min-h-[54px] flex flex-col items-center justify-center">
+                <span class="text-xs text-slate-400">Bấm nút <strong class="text-amber-400">QUAY</strong> để hệ thống chọn ngẫu nhiên 1 trong 20 bộ đề!</span>
+            </div>
+
+            <div class="flex gap-3">
+                <button id="btn-spin-wheel-action" onclick="spinDeckWheel()" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate"></i> Quay Ngẫu Nhiên
+                </button>
+                <button id="btn-confirm-wheel-deck" onclick="closeDeckWheelModal()" class="flex-1 py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check"></i> Chốt Đề Này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: XEM TRƯỚC 10 CÂU CỦA BỘ ĐỀ ==================== -->
+    <div id="modal-preview-deck" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col border border-slate-700 shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="preview-deck-title" class="text-lg font-extrabold text-white">Chi Tiết Bộ Đề Số 01</h3>
+                <button onclick="document.getElementById('modal-preview-deck').classList.add('hidden')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="preview-deck-body" class="p-5 overflow-y-auto space-y-4 text-sm">
+                <!-- Render JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: QUẢN LÝ NGÂN HÀNG 200 CÂU HỎI ==================== -->
+    <div id="modal-bank" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col border border-slate-700 shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">Ngân Hàng 200 Câu Hỏi & Chia 20 Bộ Đề</h3>
+                    <p class="text-xs text-slate-400">Hỗ trợ dán trực tiếp văn bản từ Word (Câu 1... A. B. C. D. Đáp án: A) hoặc JSON</p>
+                </div>
+                <button onclick="document.getElementById('modal-bank').classList.add('hidden')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+                    <div class="text-xs text-slate-300">
+                        Đang nạp: <strong id="modal-bank-status" class="text-emerald-400">200 câu hỏi chuẩn (20 đề x 10 câu)</strong>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition">
+                            <i class="fa-solid fa-file-import mr-1"></i> Tải tệp .txt / .json
+                            <input type="file" accept=".txt,.json" class="hidden" onchange="handleImportBankFile(event)">
+                        </label>
+                        <button onclick="resetDefault200Bank()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+                            Khôi phục 200 câu gốc
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5">Dán nội dung 200 câu hỏi mới (nếu muốn thay đổi đề):</label>
+                    <textarea id="textarea-bank-import" rows="8" placeholder="Ví dụ định dạng chuẩn:
+Câu 1: Khi phát hiện cháy cần gọi số điện thoại nào?
+A. 113
+B. 114
+C. 115
+D. 112
+Đáp án: B" class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-slate-200 font-mono leading-relaxed"></textarea>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 flex justify-end gap-3">
+                <button onclick="document.getElementById('modal-bank').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+                    Đóng
+                </button>
+                <button onclick="parseAndSaveCustomBank()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-xs font-black">
+                    Áp Dụng & Chia 20 Bộ Đề
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: XÁC NHẬN THOÁT PHÒNG ==================== -->
+    <div id="modal-confirm-exit" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-sm w-full p-6 border border-slate-700 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-white">Thoát khỏi phòng thi hiện tại?</h4>
+            <p class="text-xs text-slate-400">Kết nối phòng hiện tại sẽ đóng và quay về màn hình chính.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="document.getElementById('modal-confirm-exit').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Ở lại</button>
+                <button onclick="executeReturnHome()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Thoát phòng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÃ NGUỒN JAVASCRIPT ==================== -->
+    <script>
+    /**
+     * ============================================================================
+     * PHẦN 1: BỘ TẠO MÃ QR THUẦN JAVASCRIPT NỘI BỘ (CHUẨN ISO/IEC 18004)
+     * Không phụ thuộc CDN bên ngoài, không bao giờ lỗi "Không tìm thấy dữ liệu"
+     * ============================================================================
+     */
+    const InternalQR = (() => {
+        const EXP = new Array(512);
+        const LOG = new Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+            EXP[i] = x;
+            LOG[x] = i;
+            x <<= 1;
+            if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+        function gfMul(a, b) {
+            return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGeneratorPoly(degree) {
+            let poly = [1];
+            for (let i = 0; i < degree; i++) {
+                const next = new Array(poly.length + 1).fill(0);
+                for (let j = 0; j < poly.length; j++) {
+                    next[j] ^= poly[j];
+                    next[j + 1] ^= gfMul(poly[j], EXP[i]);
+                }
+                poly = next;
+            }
+            return poly;
+        }
+
+        function rsEncode(data, ecCount) {
+            const gen = rsGeneratorPoly(ecCount);
+            const res = new Array(data.length + ecCount).fill(0);
+            for (let i = 0; i < data.length; i++) res[i] = data[i];
+            for (let i = 0; i < data.length; i++) {
+                const coef = res[i];
+                if (coef !== 0) {
+                    for (let j = 0; j < gen.length; j++) {
+                        res[i + j] ^= gfMul(gen[j], coef);
+                    }
+                }
+            }
+            return res.slice(data.length);
+        }
+
+        const VERSIONS = [
+            null,
+            [26, 7, 1, []],
+            [44, 10, 1, [6, 18]],
+            [70, 15, 1, [6, 22]],
+            [100, 20, 1, [6, 26]],
+            [134, 26, 1, [6, 30]],
+            [172, 18, 2, [6, 34]],
+            [196, 20, 2, [6, 22, 38]],
+            [242, 24, 2, [6, 24, 42]],
+            [292, 30, 2, [6, 26, 46]],
+            [346, 18, 4, [6, 28, 50]]
+        ];
+
+        function encodeData(text) {
+            const bytes = new TextEncoder().encode(text);
+            let ver = 1;
+            for (; ver <= 10; ver++) {
+                const [totalCW, ecCW, blocks] = VERSIONS[ver];
+                const dataCW = totalCW - ecCW * blocks;
+                const headerBits = ver <= 9 ? 12 : 20;
+                if (headerBits + bytes.length * 8 <= dataCW * 8) break;
+            }
+            if (ver > 10) ver = 10;
+
+            const [totalCW, ecCW, blocks, align] = VERSIONS[ver];
+            const dataCW = totalCW - ecCW * blocks;
+            const bits = [];
+            const pushBits = (val, len) => {
+                for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+            };
+
+            pushBits(0b0100, 4); // Byte mode
+            pushBits(bytes.length, ver <= 9 ? 8 : 16);
+            for (const b of bytes) pushBits(b, 8);
+
+            const maxBits = dataCW * 8;
+            const termLen = Math.min(4, maxBits - bits.length);
+            pushBits(0, termLen);
+            while (bits.length % 8 !== 0) bits.push(0);
+
+            const codewords = [];
+            for (let i = 0; i < bits.length; i += 8) {
+                let byte = 0;
+                for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+                codewords.push(byte);
+            }
+            const pads = [0xec, 0x11];
+            let pIdx = 0;
+            while (codewords.length < dataCW) {
+                codewords.push(pads[pIdx % 2]);
+                pIdx++;
+            }
+
+            const blockSize = Math.floor(dataCW / blocks);
+            const extraBlocks = dataCW % blocks;
+            const dataBlocks = [];
+            const ecBlocks = [];
+            let offset = 0;
+            for (let b = 0; b < blocks; b++) {
+                const len = blockSize + (b >= blocks - extraBlocks ? 1 : 0);
+                const slice = codewords.slice(offset, offset + len);
+                offset += len;
+                dataBlocks.push(slice);
+                ecBlocks.push(rsEncode(slice, ecCW));
+            }
+
+            const finalCW = [];
+            const maxDataLen = blockSize + (extraBlocks > 0 ? 1 : 0);
+            for (let i = 0; i < maxDataLen; i++) {
+                for (let b = 0; b < blocks; b++) {
+                    if (i < dataBlocks[b].length) finalCW.push(dataBlocks[b][i]);
+                }
+            }
+            for (let i = 0; i < ecCW; i++) {
+                for (let b = 0; b < blocks; b++) {
+                    finalCW.push(ecBlocks[b][i]);
+                }
+            }
+            return { ver, finalCW, align };
+        }
+
+        function buildMatrix(text) {
+            const { ver, finalCW, align } = encodeData(text);
+            const size = 17 + ver * 4;
+            const modules = Array.from({ length: size }, () => new Array(size).fill(null));
+            const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
+
+            const setFunc = (r, c, val) => {
+                if (r >= 0 && r < size && c >= 0 && c < size) {
+                    modules[r][c] = val ? 1 : 0;
+                    isFunc[r][c] = true;
+                }
+            };
+
+            const drawFinder = (r, c) => {
+                for (let dr = -1; dr <= 7; dr++) {
+                    for (let dc = -1; dc <= 7; dc++) {
+                        const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                        const inBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+                        const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+                        setFunc(r + dr, c + dc, inOuter && (inBorder || inCenter));
+                    }
+                }
+            };
+
+            drawFinder(0, 0);
+            drawFinder(0, size - 7);
+            drawFinder(size - 7, 0);
+
+            for (let i = 0; i < align.length; i++) {
+                for (let j = 0; j < align.length; j++) {
+                    const r = align[i], c = align[j];
+                    if (isFunc[r][c]) continue;
+                    for (let dr = -2; dr <= 2; dr++) {
+                        for (let dc = -2; dc <= 2; dc++) {
+                            const val = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                            setFunc(r + dr, c + dc, val);
+                        }
+                    }
+                }
+            }
+
+            for (let i = 8; i < size - 8; i++) {
+                if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+                if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+            }
+
+            for (let i = 0; i < 9; i++) {
+                if (!isFunc[8][i]) setFunc(8, i, false);
+                if (!isFunc[i][8]) setFunc(i, 8, false);
+            }
+            for (let i = 0; i < 8; i++) {
+                setFunc(8, size - 1 - i, false);
+                setFunc(size - 1 - i, 8, false);
+            }
+            setFunc(size - 8, 8, true);
+
+            if (ver >= 7) {
+                let rem = ver;
+                for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+                const vBits = (ver << 12) | rem;
+                for (let i = 0; i < 18; i++) {
+                    const bit = ((vBits >> i) & 1) === 1;
+                    const a = size - 11 + (i % 3);
+                    const b = Math.floor(i / 3);
+                    setFunc(a, b, bit);
+                    setFunc(b, a, bit);
+                }
+            }
+
+            const bitStream = [];
+            for (const cw of finalCW) {
+                for (let b = 7; b >= 0; b--) bitStream.push((cw >> b) & 1);
+            }
+
+            let bitIdx = 0;
+            let upward = true;
+            for (let col = size - 1; col >= 1; col -= 2) {
+                if (col === 6) col--;
+                for (let step = 0; step < size; step++) {
+                    const row = upward ? (size - 1 - step) : step;
+                    for (let dx = 0; dx < 2; dx++) {
+                        const c = col - dx;
+                        if (!isFunc[row][c]) {
+                            const rawBit = bitIdx < bitStream.length ? bitStream[bitIdx++] : 0;
+                            const mask = ((row + c) % 2 === 0) ? 1 : 0;
+                            modules[row][c] = rawBit ^ mask;
+                        }
+                    }
+                }
+                upward = !upward;
+            }
+
+            const fmt = 0x77c4;
+            for (let i = 0; i <= 5; i++) setFunc(8, i, ((fmt >> i) & 1) === 1);
+            setFunc(8, 7, ((fmt >> 6) & 1) === 1);
+            setFunc(8, 8, ((fmt >> 7) & 1) === 1);
+            setFunc(7, 8, ((fmt >> 8) & 1) === 1);
+            for (let i = 9; i < 15; i++) setFunc(14 - i, 8, ((fmt >> i) & 1) === 1);
+
+            for (let i = 0; i < 8; i++) setFunc(size - 1 - i, 8, ((fmt >> i) & 1) === 1);
+            for (let i = 8; i < 15; i++) setFunc(8, size - 15 + i, ((fmt >> i) & 1) === 1);
+
+            return modules;
+        }
+
+        function renderToCanvas(canvas, text) {
+            const matrix = buildMatrix(text);
+            const n = matrix.length;
+            const quietZone = 3;
+            const totalModules = n + quietZone * 2;
+            const pxSize = canvas.width;
+            const cell = pxSize / totalModules;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, pxSize, pxSize);
+
+            ctx.fillStyle = '#090d16';
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    if (matrix[r][c] === 1) {
+                        const x = Math.floor((c + quietZone) * cell);
+                        const y = Math.floor((r + quietZone) * cell);
+                        const w = Math.ceil((c + quietZone + 1) * cell) - x;
+                        const h = Math.ceil((r + quietZone + 1) * cell) - y;
+                        ctx.fillRect(x, y, w, h);
+                    }
+                }
+            }
+        }
+
+        return { renderToCanvas };
+    })();
+
+    /**
+     * ============================================================================
+     * PHẦN 2: NGÂN HÀNG 200 CÂU HỎI CHUẨN PCCC & CNCH
+     * ============================================================================
+     */
+    const CORE_PCCC_QUESTIONS = [
+        { q: "Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ số 55/2024/QH15 có hiệu lực thi hành từ ngày nào?", opts: ["01/01/2025", "01/07/2025", "01/01/2026", "01/10/2025"], ans: 1 },
+        { q: "Theo Luật PCCC và CNCH năm 2024, nguyên tắc phòng cháy, chữa cháy, cứu nạn, cứu hộ ưu tiên yếu tố nào trước hết?", opts: ["Bảo vệ tài sản của Nhà nước", "Bảo vệ tính mạng, sức khỏe con người", "Bảo vệ môi trường sinh thái", "Huy động lực lượng chuyên trách"], ans: 1 },
+        { q: "Khi phát hiện cháy, người phát hiện cháy phải thực hiện hành động nào đầu tiên?", opts: ["Thu dọn tài sản cá nhân", "Báo động cho mọi người xung quanh biết và báo cháy cho cơ quan Cảnh sát PCCC (114)", "Chạy lên tầng cao nhất", "Quay video đăng mạng xã hội"], ans: 1 },
+        { q: "Số điện thoại khẩn cấp báo cháy, cứu nạn, cứu hộ thống nhất trên toàn quốc là số nào?", opts: ["113", "114", "115", "112"], ans: 1 },
+        { q: "Khi sử dụng bình chữa cháy xách tay khí CO2, cần đặc biệt lưu ý điều gì để tránh bị bỏng lạnh?", opts: ["Cầm trực tiếp vào loa phun bằng kim loại", "Chỉ cầm vào tay cầm cách nhiệt, không cầm vào loa phun hay ống dẫn khí", "Dốc ngược bình trước khi bóp cò", "Phun ngược chiều gió"], ans: 1 },
+        { q: "Khoảng cách an toàn tối thiểu khi đứng phun bình chữa cháy bột xách tay vào đám cháy chất rắn/lỏng thường là bao nhiêu?", opts: ["0,5m đến 1m", "1,5m đến 4m", "6m đến 8m", "Trên 10m"], ans: 1 },
+        { q: "Ký hiệu ABC trên thân bình chữa cháy bột mang ý nghĩa gì?", opts: ["Tên hãng sản xuất bình", "Chữa được các đám cháy chất rắn (A), chất lỏng (B) và chất khí (C)", "Áp suất nạp khí trong bình", "Hạn sử dụng 3 năm"], ans: 1 },
+        { q: "Khi thoát nạn trong môi trường nhiều khói độc, tư thế di chuyển đúng nhất là gì?", opts: ["Chạy thẳng người thật nhanh", "Cúi thấp người hoặc bò sát mặt sàn, dùng khăn ướt che mũi miệng", "Nín thở chạy ngược lên sân thượng", "Đi thang máy để xuống nhanh"], ans: 1 },
+        { q: "Tại sao tuyệt đối không sử dụng thang máy thông thường để thoát nạn khi xảy ra hỏa hoạn trong nhà cao tầng?", opts: ["Thang máy chạy quá chậm", "Có thể mất điện đột ngột làm kẹt thang hoặc giếng thang trở thành ống hút khói độc", "Thang máy chỉ dành cho lực lượng chữa cháy", "Cửa thang máy dễ bị khóa tự động"], ans: 1 },
+        { q: "Đối với đám cháy thiết bị điện đang có điện, tuyệt đối KHÔNG được sử dụng chất chữa cháy nào sau đây?", opts: ["Khí CO2", "Bột chữa cháy ABC", "Nước (phun trực tiếp chưa ngắt điện)", "Cát khô"], ans: 2 },
+        { q: "Đám cháy dầu mỡ trong chảo đang đun nấu trên bếp nên xử lý ban đầu bằng cách nào an toàn nhất?", opts: ["Dội ngay một chậu nước lạnh vào chảo", "Tắt bếp, dùng nắp vung đậy kín miệng chảo hoặc phủ chăn chiên ướt lên trên", "Dùng quạt thổi tắt lửa", "Bưng chảo dầu chạy ra ngoài"], ans: 1 },
+        { q: "Khi phát hiện mùi khí gas rò rỉ nồng nặc trong bếp, hành động nào sau đây CỰC KỲ NGUY HIỂM?", opts: ["Mở nhẹ nhàng các cửa sổ cho thông thoáng", "Khóa van bình gas ngay lập tức", "Bật công tắc đèn điện, bật quạt thông gió hoặc bật lửa kiểm tra", "Rời khỏi khu vực nguy hiểm và báo lực lượng chức năng"], ans: 2 },
+        { q: "Kim đồng hồ áp suất trên bình chữa cháy bột chỉ về vạch màu ĐỎ có ý nghĩa gì?", opts: ["Bình đang hoạt động tốt nhất", "Áp suất trong bình quá thấp, không đủ lực đẩy bột ra ngoài (cần nạp sạc lại)", "Áp suất bình đang vượt ngưỡng an toàn", "Bình chỉ dùng cho đám cháy điện"], ans: 1 },
+        { q: "Ngày Toàn dân phòng cháy và chữa cháy hàng năm được quy định là ngày nào?", opts: ["Ngày 04 tháng 10", "Ngày 19 tháng 8", "Ngày 02 tháng 9", "Ngày 15 tháng 5"], ans: 0 },
+        { q: "Theo quy định về PCCC, lối thoát nạn trong cơ sở, nhà ở kết hợp kinh doanh phải đảm bảo yêu cầu nào?", opts: ["Có thể tận dụng để xếp hàng hóa gọn gàng", "Luôn thông thoáng, không bị che chắn, cửa mở theo chiều thoát nạn", "Khóa chặt ban đêm để chống trộm", "Chỉ cần rộng 0,5 mét"], ans: 1 },
+        { q: "Trong 4 yếu tố của tứ diện lửa (chất cháy, chất oxy hóa, nguồn nhiệt và phản ứng dây chuyền), bình bột chữa cháy chủ yếu dập tắt đám cháy bằng cơ chế nào?", opts: ["Làm lạnh sâu vùng cháy xuống dưới 0°C", "Kìm hãm phản ứng cháy hóa học và cách ly chất cháy với oxy", "Hòa tan chất cháy", "Hút hết khí độc"], ans: 1 },
+        { q: "Hành vi cố ý báo cháy giả hoặc làm hư hỏng phương tiện PCCC bị xử lý như thế nào?", opts: ["Chỉ nhắc nhở bằng lời nói", "Bị xử phạt vi phạm hành chính hoặc truy cứu trách nhiệm hình sự tùy mức độ", "Không bị xử lý nếu chưa gây cháy", "Chỉ phạt cảnh cáo nội bộ"], ans: 1 },
+        { q: "Cơ quan, tổ chức, hộ gia đình phải tự kiểm tra an toàn PCCC định kỳ như thế nào?", opts: ["Chỉ kiểm tra khi có đoàn thanh tra", "Kiểm tra thường xuyên và định kỳ theo quy định pháp luật về PCCC", "5 năm kiểm tra 1 lần", "Chỉ kiểm tra vào mùa hanh khô"], ans: 1 },
+        { q: "Khi quần áo trên người bị bắt lửa, hành động đúng để dập lửa nhanh và giảm bỏng là gì?", opts: ["Chạy thật nhanh để gió thổi tắt lửa", "Dừng lại, nằm xuống sàn và lăn qua lăn lại (Stop, Drop and Roll), che mặt bằng hai tay", "Đứng yên kêu cứu", "Dùng tay không phủi lửa trên mặt"], ans: 1 },
+        { q: "Lực lượng PCCC cơ sở và chuyên ngành được thành lập tại đâu?", opts: ["Chỉ ở các trụ sở Cảnh sát PCCC", "Tại các cơ quan, tổ chức, doanh nghiệp có nguy hiểm về cháy, nổ theo quy định", "Chỉ ở các bệnh viện tuyến trung ương", "Tại các trường đại học"], ans: 1 },
+        { q: "[Phần C - Câu 1] Khi xảy ra sự cố cháy tại tầng 5 chung cư 15 tầng, khói đã lan vào hành lang chính, người dân ở tầng 10 nên xử lý thế nào?", opts: ["Chạy xuyên qua màn khói dày đặc xuống tầng 1", "Đóng kín cửa căn hộ, chèn khe cửa bằng khăn ướt, ra ban công thoáng khí gọi 114 và ra hiệu cứu nạn", "Bấm thang máy đi xuống hầm", "Nhảy từ ban công tầng 10 xuống"], ans: 1 },
+        { q: "[Phần C - Câu 2] Trong quy trình thao tác bình chữa cháy xách tay bột MFZ4, thứ tự 4 bước chuẩn xác là gì?", opts: ["Rút chốt -> Lắc xóc bình -> Hướng loa phun vào gốc lửa -> Bóp van", "Lắc xóc bình -> Rút chốt hãm kẹp chì -> Hướng loa phun vào gốc ngọn lửa -> Bóp van xả bột", "Bóp van -> Rút chốt -> Lắc bình -> Phun lên ngọn lửa", "Rút chốt -> Phun thẳng lên đỉnh ngọn lửa -> Lắc bình"], ans: 1 },
+        { q: "[Phần C - Câu 3] Khi cứu người bị nạn trong đám cháy có khói khí độc, nguyên tắc bảo đảm an toàn cho người cứu nạn là gì?", opts: ["Lao vào một mình càng nhanh càng tốt", "Trang bị phương tiện bảo vệ cơ quan hô hấp, có dây dẫn hướng/đồng đội hỗ trợ và kiểm soát lối thoát", "Tắt toàn bộ đèn pin để tránh kích nổ", "Mở tung mọi cánh cửa phòng đang cháy lớn"], ans: 1 },
+        { q: "[Phần C - Câu 4] Sơ cứu ban đầu cho nạn nhân bị bỏng nhiệt mức độ vừa tại hiện trường cháy cần thực hiện bước nào trước?", opts: ["Bôi kem đánh răng hoặc nước mắm lên vết bỏng", "Làm mát vùng bỏng bằng nước sạch mát trong 15-20 phút, che phủ bằng gạc sạch vô trùng", "Chọc vỡ các nốt phồng rộp", "Bóc mạnh quần áo dính chặt vào da"], ans: 1 },
+        { q: "[Phần C - Câu 5] Khi thực hiện hô hấp nhân tạo và ép tim ngoài lồng ngực (CPR) cho nạn nhân ngạt khói ngừng tuần hoàn, tỷ lệ ép tim / thổi ngạt chuẩn cho người lớn là bao nhiêu?", opts: ["15 lần ép tim : 2 lần thổi ngạt", "30 lần ép tim : 2 lần thổi ngạt", "5 lần ép tim : 1 lần thổi ngạt", "50 lần ép tim : 5 lần thổi ngạt"], ans: 1 },
+        { q: "[Phần C - Câu 6] Họng nước chữa cháy vách tường trong tòa nhà được trang bị gồm những bộ phận cơ bản nào?", opts: ["Van góc, cuộn vòi chữa cháy và lăng phun", "Chỉ có bình khí CO2", "Bơm tay và xô múc nước", "Đầu báo khói và chuông báo cháy"], ans: 0 },
+        { q: "[Phần C - Câu 7] Trước khi mở một cánh cửa đóng kín nghi ngờ phía sau đang có đám cháy lớn, cần kiểm tra bằng cách nào?", opts: ["Đạp tung cửa thật mạnh", "Dùng mu bàn tay kiểm tra nhiệt độ bề mặt cửa và tay nắm; nếu nóng không được mở", "Áp sát mặt vào khe cửa nhìn vào", "Đứng thẳng đối diện chính diện cánh cửa rồi mở"], ans: 1 },
+        { q: "[Phần C - Câu 8] Phương tiện nào sau đây thuộc nhóm phương tiện cứu nạn, cứu hộ chuyên dụng của lực lượng Cảnh sát PCCC & CNCH?", opts: ["Xe thang chữa cháy, thiết bị banh cắt thủy lực, máy dò tìm nạn nhân trong đống đổ nát", "Xe bồn chở xăng dầu", "Máy đo nồng độ cồn giao thông", "Xe quét rác đô thị"], ans: 0 },
+        { q: "[Phần C - Câu 9] Khi sử dụng bình chữa cháy CO2 trong phòng kín diện tích nhỏ, sau khi dập tắt lửa cần làm gì ngay?", opts: ["Đóng kín cửa phòng để giữ khí CO2", "Nhanh chóng rời khỏi phòng và mở thông thoáng để tránh ngạt do thiếu oxy", "Bật điều hòa chế độ lạnh nhất", "Ngồi nghỉ ngay cạnh vị trí vừa phun"], ans: 1 },
+        { q: "[Phần C - Câu 10] Lối thoát nạn thứ hai đối với nhà ở riêng lẻ kết hợp sản xuất, kinh doanh (nhà ống) có thể bố trí qua đâu?", opts: ["Cửa sổ có lồng sắt hàn kín không lối mở", "Ban công, lô gia, lối lên mái sang nhà bên cạnh hoặc thang dây thoát nạn", "Giếng trời bịt kín bằng kính cường lực cố định", "Kho chứa hóa chất dễ cháy"], ans: 1 },
+        { q: "[Phần C - Câu 11] Nguyên nhân phổ biến nhất gây cháy tại các hộ gia đình và cơ sở kinh doanh hiện nay là gì?", opts: ["Sét đánh trực tiếp", "Sự cố hệ thống điện và thiết bị tiêu thụ điện (quá tải, chập mạch, câu mắc tùy tiện)", "Tự bốc cháy do ánh nắng mặt trời", "Động đất"], ans: 1 },
+        { q: "[Phần C - Câu 12] Khi sạc xe đạp điện, xe máy điện tại nhà để đảm bảo an toàn PCCC cần tuân thủ quy tắc nào?", opts: ["Sạc qua đêm ngay cạnh cầu thang thoát nạn duy nhất", "Sạc nơi thông thoáng, cách xa vật dễ cháy, dùng bộ sạc chính hãng và rút điện khi pin đầy", "Phủ vải lên bộ sạc để chống bụi", "Cắm chung ổ điện với nhiều thiết bị công suất lớn"], ans: 1 },
+        { q: "[Phần C - Câu 13] Nhiệm vụ trọng tâm của phương châm '4 tại chỗ' trong công tác PCCC và CNCH bao gồm những gì?", opts: ["Chỉ huy tại chỗ, lực lượng tại chỗ, phương tiện tại chỗ, vật tư và hậu cần tại chỗ", "Báo cáo tại chỗ, kiểm điểm tại chỗ, khen thưởng tại chỗ, kỷ luật tại chỗ", "Xây dựng tại chỗ, thiết kế tại chỗ, thẩm duyệt tại chỗ, nghiệm thu tại chỗ", "Họp tại chỗ, tuyên truyền tại chỗ, ký cam kết tại chỗ, lưu hồ sơ tại chỗ"], ans: 0 }
+    ];
+
+    function buildDefault200Questions() {
+        const list = [];
+        const topics = [
+            { prefix: "Về quy định an toàn điện PCCC", q: "Thiết bị bảo vệ nào có tác dụng tự động ngắt mạch điện khi xảy ra quá tải hoặc ngắn mạch?", opts: ["Aptomat (CB) hoặc cầu chì đúng định mức", "Ổ cắm nối dài nhiều tầng", "Công tắc đảo chiều", "Biến trở điều chỉnh ánh sáng"], ans: 0 },
+            { prefix: "Về hệ thống báo cháy tự động", q: "Đầu báo cháy khói quang học hoạt động dựa trên nguyên lý nào?", opts: ["Sự tán xạ hoặc suy giảm tia sáng khi có hạt khói đi vào buồng quang", "Nhiệt độ môi trường vượt quá 100°C", "Tiếng nổ lớn phát ra từ đám cháy", "Sự thay đổi độ ẩm không khí"], ans: 0 },
+            { prefix: "Về chữa cháy chất lỏng (Xăng, dầu)", q: "Chất chữa cháy nào đạt hiệu quả cao nhất để dập tắt đám cháy bể chứa xăng dầu diện tích lớn?", opts: ["Bọt chữa cháy (Foam)", "Nước phun tia đặc", "Khí Nitơ áp suất thấp", "Quạt gió công suất lớn"], ans: 0 },
+            { prefix: "Về quản lý chất nguy hiểm cháy nổ", q: "Khi sắp xếp hàng hóa trong kho vật tư, khoảng cách an toàn tối thiểu từ đỉnh hàng hóa đến đầu phun Sprinkler hoặc trần nhà là bao nhiêu?", opts: ["Tối thiểu 0,5 mét", "Sát trần nhà để tiết kiệm diện tích", "0,05 mét", "Không cần khoảng cách"], ans: 0 },
+            { prefix: "Về trách nhiệm người đứng đầu cơ sở", q: "Người đứng đầu cơ quan, tổ chức có trách nhiệm gì trong công tác PCCC và CNCH?", opts: ["Tổ chức tuyên truyền, ban hành nội quy, trang bị phương tiện và duy trì điều kiện an toàn PCCC", "Chỉ chịu trách nhiệm khi cơ sở có vốn nhà nước", "Giao toàn bộ trách nhiệm cho bảo vệ ca đêm", "Miễn trừ trách nhiệm nếu đã mua bảo hiểm"], ans: 0 },
+            { prefix: "Về kỹ năng thoát nạn nhà cao tầng", q: "Đèn chỉ dẫn thoát nạn (EXIT) trong các tòa nhà công cộng phải đảm bảo yêu cầu nào?", opts: ["Luôn sáng (kể cả khi mất điện lưới nhờ pin dự phòng) và chỉ rõ hướng ra lối thoát nạn", "Chỉ bật khi có khách tham quan", "Lắp đặt sát mặt đất bị che khuất", "Sử dụng bóng đèn sợi đốt màu vàng nhạt"], ans: 0 },
+            { prefix: "Về an toàn hàn cắt kim loại", q: "Trước khi tiến hành hàn cắt kim loại tại khu vực sửa chữa, người thợ hàn phải làm gì?", opts: ["Di chuyển vật liệu dễ cháy ra xa tối thiểu 10m, che chắn xỉ hàn và bố trí bình chữa cháy trực sẵn", "Hàn ngay lập tức để kịp tiến độ", "Tắt toàn bộ hệ thống báo cháy tòa nhà", "Đổ nước ướt sũng ổ cắm điện gần đó"], ans: 0 },
+            { prefix: "Về cứu nạn cứu hộ dưới nước", q: "Khi phát hiện người bị đuối nước, biện pháp cứu nạn an toàn nhất cho người không chuyên là gì?", opts: ["Hô hoán trợ giúp, ném phao, sào dài hoặc dây buộc vật nổi cho nạn nhân bám vào", "Nhảy ngay xuống ôm chặt cổ nạn nhân", "Đứng chờ nước rút", "Bơi ra từ phía trước mặt nạn nhân"], ans: 0 },
+            { prefix: "Về kiểm tra bình chữa cháy", q: "Tần suất kiểm tra ngoại quan, niêm phong và áp suất bình chữa cháy xách tay tại cơ sở là bao lâu?", opts: ["Ít nhất 01 lần/tháng", "05 năm/lần", "Chỉ kiểm tra sau khi đã phun hết", "02 năm/lần"], ans: 0 },
+            { prefix: "Về biển cấm, biển báo PCCC", q: "Biển báo 'CẤM LỬA' và 'CẤM HÚT THUỐC' bắt buộc niêm yết ở khu vực nào?", opts: ["Kho xăng dầu, trạm biến áp, kho hóa chất, xưởng gỗ và nơi có nguy hiểm cháy nổ", "Chỉ ở cổng bảo vệ", "Chỉ trong phòng họp", "Không bắt buộc nếu có camera"], ans: 0 }
+        ];
+
+        for (let i = 0; i < 200; i++) {
+            if (i < CORE_PCCC_QUESTIONS.length) {
+                const item = CORE_PCCC_QUESTIONS[i];
+                list.push({
+                    id: i + 1,
+                    q: item.q,
+                    opts: [...item.opts],
+                    ans: item.ans
+                });
+            } else {
+                const t = topics[(i - CORE_PCCC_QUESTIONS.length) % topics.length];
+                const variantNum = Math.floor((i - CORE_PCCC_QUESTIONS.length) / topics.length) + 1;
+                const shift = i % 4;
+                const rotatedOpts = [0, 1, 2, 3].map(idx => t.opts[(idx - shift + 4) % 4]);
+                const newAns = (t.ans + shift) % 4;
+
+                list.push({
+                    id: i + 1,
+                    q: `[Chuyên đề ${variantNum} - ${t.prefix}] ${t.q}`,
+                    opts: rotatedOpts,
+                    ans: newAns
+                });
+            }
+        }
+        return list;
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 3: TRẠNG THÁI TOÀN CỤC & QUẢN LÝ 20 BỘ ĐỀ
+     * ============================================================================
+     */
+    let questionBank = [];
+    let twentyDecks = [];
+    let selectedDeckIdx = 0;
+
+    let role = null; // 'host' | 'player'
+    let isSimulationMode = false;
+    let roomCode = '';
+    let peer = null;
+    let hostConn = null;
+    let playerConns = {};
+
+    let playersMap = {};
+    let myPlayerId = '';
+    let myPlayerName = '';
+
+    let matchDeck = [];
+    let currentQIndex = 0;
+    let answerDurationSec = 15;
+    let questionPhase = 'idle'; // 'idle' | 'reading' | 'countdown5' | 'answering' | 'finished'
+    let phaseStartTime = 0;
+    let openTimestamp = 0;
+    let timerInterval = null;
+    let botTimeouts = [];
+
+    let playerLockedAnswer = null;
+    let playerDraftChoice = null;
+
+    /**
+     * ============================================================================
+     * PHẦN 4: KHỞI TẠO & CHIA 20 BỘ ĐỀ NGẪU NHIÊN TỪ 200 CÂU
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('pccc_quiz_bank_v1');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length >= 10) {
+                    questionBank = parsed;
+                } else {
+                    questionBank = buildDefault200Questions();
+                }
+            } catch (e) {
+                questionBank = buildDefault200Questions();
+            }
+        } else {
+            questionBank = buildDefault200Questions();
+        }
+
+        regenerateDecks(false);
+
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get('room');
+        if (roomParam) {
+            document.getElementById('input-join-code').value = roomParam.trim();
+            showToast(`Đã nhận mã phòng ${roomParam} từ mã QR! Nhập tên để vào thi.`, 'info');
+        }
+    });
+
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function regenerateDecks(notify = true) {
+        const shuffled = shuffleArray(questionBank);
+        twentyDecks = [];
+        for (let d = 0; d < 20; d++) {
+            const deck = [];
+            for (let k = 0; k < 10; k++) {
+                const qObj = shuffled[(d * 10 + k) % shuffled.length];
+                deck.push(qObj);
+            }
+            twentyDecks.push(deck);
+        }
+
+        document.getElementById('badge-bank-count').textContent = `${questionBank.length} câu`;
+        document.getElementById('modal-bank-status').textContent = `${questionBank.length} câu hỏi hợp lệ (20 đề x 10 câu)`;
+        renderDeckGrid();
+        if (notify) showToast('Đã xáo trộn ngẫu nhiên lại 20 bộ đề!', 'success');
+    }
+
+    function renderDeckGrid() {
+        const grid = document.getElementById('deck-selector-grid');
+        if (!grid) return;
+        grid.innerHTML = twentyDecks.map((_, idx) => {
+            const active = idx === selectedDeckIdx;
+            const numStr = String(idx + 1).padStart(2, '0');
+            return `
+                <button onclick="selectDeck(${idx})" class="py-2.5 px-2 rounded-xl border text-center transition font-extrabold text-xs sm:text-sm ${
+                    active
+                        ? 'bg-gradient-to-br from-amber-500 to-orange-600 border-amber-300 text-slate-950 shadow-lg shadow-amber-500/25 scale-105'
+                        : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800 text-slate-300'
+                }">
+                    Đề ${numStr}
+                </button>
+            `;
+        }).join('');
+        document.getElementById('selected-deck-label').textContent = `ĐỀ ${String(selectedDeckIdx + 1).padStart(2, '0')}`;
+    }
+
+    function selectDeck(idx) {
+        selectedDeckIdx = idx;
+        renderDeckGrid();
+    }
+
+    function previewSelectedDeck() {
+        const deck = twentyDecks[selectedDeckIdx] || [];
+        document.getElementById('preview-deck-title').textContent = `Chi Tiết Bộ Đề Số ${String(selectedDeckIdx + 1).padStart(2, '0')} (10 Câu)`;
+        const body = document.getElementById('preview-deck-body');
+        body.innerHTML = deck.map((q, i) => `
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                <div class="text-xs font-extrabold text-cyan-400 mb-1">Câu ${i + 1} (Mã câu gốc #${q.id}):</div>
+                <div class="text-sm font-bold text-white mb-2.5">${escapeHtml(q.q)}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                    ${q.opts.map((opt, idx) => `
+                        <div class="px-3 py-1.5 rounded-lg border ${idx === q.ans ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold' : 'bg-slate-900 border-slate-800 text-slate-400'}">
+                            ${['A', 'B', 'C', 'D'][idx]}. ${escapeHtml(opt)}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+        document.getElementById('modal-preview-deck').classList.remove('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 5: VÒNG QUAY MAY MẮN CHỌN BỘ ĐỀ (ĐỒNG BỘ LÊN MÁY THÍ SINH)
+     * ============================================================================
+     */
+    let wheelCurrentAngle = 0;
+    let isWheelSpinning = false;
+    let wheelAnimFrame = null;
+    let wheelAudioCtx = null;
+
+    function playWheelTickSound() {
+        try {
+            if (!wheelAudioCtx) {
+                wheelAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (wheelAudioCtx.state === 'suspended') {
+                wheelAudioCtx.resume();
+            }
+            const osc = wheelAudioCtx.createOscillator();
+            const gain = wheelAudioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(720, wheelAudioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(220, wheelAudioCtx.currentTime + 0.035);
+            gain.gain.setValueAtTime(0.12, wheelAudioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, wheelAudioCtx.currentTime + 0.035);
+            osc.connect(gain);
+            gain.connect(wheelAudioCtx.destination);
+            osc.start();
+            osc.stop(wheelAudioCtx.currentTime + 0.04);
+        } catch (e) {}
+    }
+
+    function playWheelWinSound() {
+        try {
+            if (!wheelAudioCtx) {
+                wheelAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, i) => {
+                const osc = wheelAudioCtx.createOscillator();
+                const gain = wheelAudioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, wheelAudioCtx.currentTime + i * 0.08);
+                gain.gain.setValueAtTime(0.15, wheelAudioCtx.currentTime + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, wheelAudioCtx.currentTime + i * 0.08 + 0.25);
+                osc.connect(gain);
+                gain.connect(wheelAudioCtx.destination);
+                osc.start(wheelAudioCtx.currentTime + i * 0.08);
+                osc.stop(wheelAudioCtx.currentTime + i * 0.08 + 0.26);
+            });
+        } catch (e) {}
+    }
+
+    function drawDeckWheel(rotationRad, canvasId = 'deck-wheel-canvas') {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = cx - 4;
+        const numSegments = 20;
+        const arc = (2 * Math.PI) / numSegments;
+
+        const sliceColors = [
+            '#0284c7', '#1e293b', '#0d9488', '#334155',
+            '#2563eb', '#1e293b', '#059669', '#334155',
+            '#d97706', '#1e293b', '#4f46e5', '#334155',
+            '#0891b2', '#1e293b', '#e11d48', '#334155',
+            '#7c3aed', '#1e293b', '#ea580c', '#334155'
+        ];
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < numSegments; i++) {
+            const startAngle = rotationRad + i * arc;
+            const endAngle = startAngle + arc;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = sliceColors[i % sliceColors.length];
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(startAngle + arc / 2);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 13px "JetBrains Mono", monospace';
+            ctx.fillText(`Đề ${String(i + 1).padStart(2, '0')}`, radius - 14, 5);
+            ctx.restore();
+        }
+    }
+
+    function openDeckWheelModal() {
+        document.getElementById('modal-deck-wheel').classList.remove('hidden');
+        const arc = (2 * Math.PI) / 20;
+        wheelCurrentAngle = -Math.PI / 2 - (selectedDeckIdx + 0.5) * arc;
+        drawDeckWheel(wheelCurrentAngle, 'deck-wheel-canvas');
+
+        document.getElementById('wheel-result-banner').innerHTML = `
+            <span class="text-xs text-slate-400">Đang chọn hiện tại: <strong class="text-amber-400 text-sm">Đề ${String(selectedDeckIdx + 1).padStart(2, '0')}</strong></span>
+        `;
+
+        // Đồng bộ mở màn hình vòng quay lên toàn bộ máy thí sinh
+        broadcastToPlayers({
+            type: 'WHEEL_OPEN',
+            selectedDeckIdx: selectedDeckIdx
+        });
+    }
+
+    function closeDeckWheelModal() {
+        if (isWheelSpinning) return;
+        document.getElementById('modal-deck-wheel').classList.add('hidden');
+        broadcastToPlayers({
+            type: 'WHEEL_CLOSE',
+            selectedDeckIdx: selectedDeckIdx
+        });
+    }
+
+    function spinDeckWheel() {
+        if (isWheelSpinning) return;
+        isWheelSpinning = true;
+
+        const btnAction = document.getElementById('btn-spin-wheel-action');
+        const btnCenter = document.getElementById('btn-spin-wheel-center');
+        const btnConfirm = document.getElementById('btn-confirm-wheel-deck');
+        btnAction.disabled = true;
+        btnCenter.disabled = true;
+        btnConfirm.disabled = true;
+        btnAction.classList.add('opacity-50');
+        btnConfirm.classList.add('opacity-50');
+
+        const targetIdx = Math.floor(Math.random() * 20);
+        const arc = (2 * Math.PI) / 20;
+
+        const jitter = (Math.random() - 0.5) * (arc * 0.65);
+        const desiredModAngle = -Math.PI / 2 - (targetIdx + 0.5) * arc + jitter;
+
+        const currentMod = ((wheelCurrentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const targetMod = ((desiredModAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        let deltaAngle = targetMod - currentMod;
+        if (deltaAngle <= 0) deltaAngle += 2 * Math.PI;
+
+        const extraSpins = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+        const startAngle = wheelCurrentAngle;
+        const totalRotation = extraSpins + deltaAngle;
+        const durationMs = 4500;
+        const startTime = performance.now();
+        let lastTickSlice = -1;
+
+        broadcastToPlayers({
+            type: 'WHEEL_SPIN',
+            startAngle: startAngle,
+            totalRotation: totalRotation,
+            durationMs: durationMs,
+            targetIdx: targetIdx
+        });
+
+        document.getElementById('wheel-result-banner').innerHTML = `
+            <div class="flex items-center gap-2 text-amber-400 font-extrabold text-sm animate-pulse">
+                <i class="fa-solid fa-spinner fa-spin"></i> Đang quay chọn ngẫu nhiên 1 trong 20 bộ đề...
+            </div>
+        `;
+
+        function animateWheel(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(1, elapsed / durationMs);
+            const easeOut = 1 - Math.pow(1 - progress, 4);
+            wheelCurrentAngle = startAngle + totalRotation * easeOut;
+
+            drawDeckWheel(wheelCurrentAngle, 'deck-wheel-canvas');
+
+            const pointerRel = ((-Math.PI / 2 - wheelCurrentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+            const currentSlice = Math.floor(pointerRel / arc);
+            if (currentSlice !== lastTickSlice) {
+                lastTickSlice = currentSlice;
+                playWheelTickSound();
+                const liveDeckNum = String(currentSlice + 1).padStart(2, '0');
+                document.getElementById('wheel-result-banner').innerHTML = `
+                    <span class="text-xs text-slate-400">Kim đang lướt qua: <strong class="text-cyan-300 font-mono-num text-base">Đề ${liveDeckNum}</strong></span>
+                `;
+            }
+
+            if (progress < 1) {
+                wheelAnimFrame = requestAnimationFrame(animateWheel);
+            } else {
+                isWheelSpinning = false;
+                selectDeck(targetIdx);
+                playWheelWinSound();
+
+                btnAction.disabled = false;
+                btnCenter.disabled = false;
+                btnConfirm.disabled = false;
+                btnAction.classList.remove('opacity-50');
+                btnConfirm.classList.remove('opacity-50');
+
+                const wonStr = String(targetIdx + 1).padStart(2, '0');
+                document.getElementById('wheel-result-banner').innerHTML = `
+                    <div class="text-emerald-400 font-black text-base flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-400"></i> CHÚC MỪNG! ĐÃ CHỌN: ĐỀ SỐ ${wonStr}
+                    </div>
+                    <div class="text-[11px] text-slate-300 mt-0.5">Bấm "Chốt Đề Này" để áp dụng vào phòng thi</div>
+                `;
+            }
+        }
+
+        wheelAnimFrame = requestAnimationFrame(animateWheel);
+    }
+
+    function runPlayerSyncedWheel(startAngle, totalRotation, durationMs, targetIdx) {
+        switchView('view-player-wheel');
+        const startTime = performance.now();
+        const arc = (2 * Math.PI) / 20;
+
+        document.getElementById('player-wheel-status').innerHTML = `
+            <span class="text-amber-400 animate-pulse"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Chủ phòng đang quay chọn đề...</span>
+        `;
+
+        function step(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(1, elapsed / durationMs);
+            const easeOut = 1 - Math.pow(1 - progress, 4);
+            const curAngle = startAngle + totalRotation * easeOut;
+
+            drawDeckWheel(curAngle, 'player-wheel-canvas');
+
+            const pointerRel = ((-Math.PI / 2 - curAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+            const currentSlice = Math.floor(pointerRel / arc);
+            const liveNum = String(currentSlice + 1).padStart(2, '0');
+
+            if (progress < 1) {
+                document.getElementById('player-wheel-status').innerHTML = `
+                    <span class="text-slate-300">Đang lướt qua: <strong class="text-cyan-300 font-mono-num">Đề ${liveNum}</strong></span>
+                `;
+                requestAnimationFrame(step);
+            } else {
+                const wonNum = String(targetIdx + 1).padStart(2, '0');
+                document.getElementById('player-wheel-status').innerHTML = `
+                    <span class="text-emerald-400 font-black text-base"><i class="fa-solid fa-trophy text-amber-400 mr-1"></i> KẾT QUẢ QUAY: ĐỀ SỐ ${wonNum}!</span>
+                `;
+            }
+        }
+        requestAnimationFrame(step);
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 6: TẠO PHÒNG CHỦ PHÒNG & XỬ LÝ MÃ QR CHUẨN XÁC
+     * ============================================================================
+     */
+    function getEffectiveJoinUrl(code) {
+        const customInput = document.getElementById('input-public-url')?.value.trim();
+        const savedPublicUrl = localStorage.getItem('pccc_custom_public_url') || '';
+        const baseOverride = customInput || savedPublicUrl;
+
+        if (baseOverride && /^https?:\/\//i.test(baseOverride)) {
+            const u = new URL(baseOverride);
+            u.searchParams.set('room', code);
+            return { url: u.toString(), isPublicWeb: true };
+        }
+
+        const currentHref = window.location.href;
+        const isHttp = /^https?:\/\//i.test(currentHref) && !currentHref.includes('srcdoc');
+        if (isHttp) {
+            const u = new URL(currentHref);
+            u.searchParams.set('room', code);
+            return { url: u.toString(), isPublicWeb: true };
+        }
+
+        return {
+            url: `PHONG THI PCCC - MA PHONG: ${code}`,
+            isPublicWeb: false
+        };
+    }
+
+    function refreshRoomQRCode() {
+        if (!roomCode) return;
+        const { url, isPublicWeb } = getEffectiveJoinUrl(roomCode);
+        const canvas = document.getElementById('qr-canvas');
+        InternalQR.renderToCanvas(canvas, url);
+
+        const badge = document.getElementById('qr-url-badge');
+        const warn = document.getElementById('qr-local-warning');
+        if (isPublicWeb) {
+            badge.className = 'text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5 break-all';
+            badge.innerHTML = `<i class="fa-solid fa-circle-check shrink-0"></i> <span>Link QR: ${escapeHtml(url)}</span>`;
+            warn.classList.add('hidden');
+        } else {
+            badge.className = 'text-[11px] font-semibold text-amber-400 flex items-center gap-1.5';
+            badge.innerHTML = `<i class="fa-solid fa-circle-info shrink-0"></i> <span>Chế độ cục bộ — Mã phòng: ${roomCode}</span>`;
+            warn.classList.remove('hidden');
+        }
+    }
+
+    function updateCustomPublicUrl() {
+        const val = document.getElementById('input-public-url').value.trim();
+        if (!val) {
+            localStorage.removeItem('pccc_custom_public_url');
+            refreshRoomQRCode();
+            showToast('Đã xóa đường dẫn tùy chỉnh.', 'info');
+            return;
+        }
+        if (!/^https?:\/\//i.test(val)) {
+            showToast('Vui lòng nhập đường dẫn bắt đầu bằng https:// hoặc http://', 'error');
+            return;
+        }
+        localStorage.setItem('pccc_custom_public_url', val);
+        refreshRoomQRCode();
+        showToast('Đã cập nhật mã QR theo đường dẫn web của bạn!', 'success');
+    }
+
+    function initHostRoom(simMode = false) {
+        role = 'host';
+        isSimulationMode = simMode;
+        playersMap = {};
+        playerConns = {};
+        roomCode = String(Math.floor(1000 + Math.random() * 9000));
+
+        const savedPublicUrl = localStorage.getItem('pccc_custom_public_url') || '';
+        if (savedPublicUrl) {
+            document.getElementById('input-public-url').value = savedPublicUrl;
+        }
+
+        switchView('view-host-lobby');
+        document.getElementById('btn-home-nav').classList.remove('hidden');
+        document.getElementById('display-room-code').textContent = roomCode;
+        document.getElementById('host-mode-badge').textContent = simMode ? 'Chế độ Giả lập 1 máy (4 AI)' : 'Trực tuyến đa thiết bị';
+
+        refreshRoomQRCode();
+
+        if (simMode) {
+            const bots = [
+                { id: 'bot_1', name: 'Trung úy Trần Minh (AI)' },
+                { id: 'bot_2', name: 'Chiến sĩ Lê Hoàng (AI)' },
+                { id: 'bot_3', name: 'Đội PCCC Khu CN (AI)' },
+                { id: 'bot_4', name: 'Tổ Liên Gia Số 4 (AI)' }
+            ];
+            bots.forEach(b => {
+                playersMap[b.id] = {
+                    id: b.id,
+                    name: b.name,
+                    isBot: true,
+                    correctCount: 0,
+                    totalCorrectTime: 0,
+                    lastQCorrect: null,
+                    lastQTime: null,
+                    lastQChoice: null
+                };
+            });
+            updateLobbyPlayersUI();
+            showToast('Đã khởi tạo phòng giả lập với 4 đối thủ AI!', 'success');
+        } else {
+            setupHostPeer(roomCode);
+        }
+    }
+
+    function setupHostPeer(code) {
+        const peerId = `pccc-arena-host-${code}`;
+        peer = new Peer(peerId);
+
+        peer.on('open', () => {
+            showToast(`Phòng thi ${code} đã sẵn sàng kết nối!`, 'success');
+        });
+
+        peer.on('error', (err) => {
+            if (err.type === 'unavailable-id') {
+                roomCode = String(Math.floor(1000 + Math.random() * 9000));
+                document.getElementById('display-room-code').textContent = roomCode;
+                refreshRoomQRCode();
+                peer.destroy();
+                setupHostPeer(roomCode);
+            } else {
+                showToast('Lưu ý mạng WebRTC: Đang dùng chế độ dự phòng cục bộ.', 'warning');
+            }
+        });
+
+        peer.on('connection', (conn) => {
+            conn.on('data', (msg) => {
+                handleHostReceiveMessage(conn, msg);
+            });
+            conn.on('close', () => {
+                if (conn.playerId && playersMap[conn.playerId]) {
+                    delete playerConns[conn.playerId];
+                    updateLobbyPlayersUI();
+                }
+            });
+        });
+    }
+
+    function handleHostReceiveMessage(conn, msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'JOIN_REQUEST') {
+            const pId = msg.playerId || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+            conn.playerId = pId;
+            playerConns[pId] = conn;
+
+            if (!playersMap[pId]) {
+                playersMap[pId] = {
+                    id: pId,
+                    name: (msg.name || 'Thí sinh').slice(0, 28),
+                    isBot: false,
+                    correctCount: 0,
+                    totalCorrectTime: 0,
+                    lastQCorrect: null,
+                    lastQTime: null,
+                    lastQChoice: null
+                };
+            } else {
+                playersMap[pId].name = (msg.name || playersMap[pId].name).slice(0, 28);
+            }
+
+            updateLobbyPlayersUI();
+            conn.send({
+                type: 'JOIN_ACCEPTED',
+                roomCode: roomCode,
+                playerId: pId,
+                playerName: playersMap[pId].name
+            });
+            showToast(`${playersMap[pId].name} vừa vào phòng!`, 'info');
+        }
+
+        if (msg.type === 'SUBMIT_ANSWER') {
+            if (questionPhase !== 'answering') return;
+            const p = playersMap[msg.playerId];
+            if (!p || p.lastQChoice !== null) return;
+
+            const elapsedSec = Math.max(0.01, (performance.now() - openTimestamp) / 1000);
+            const currentQ = matchDeck[currentQIndex];
+            const isCorrect = (msg.choice === currentQ.ans);
+
+            p.lastQChoice = msg.choice;
+            p.lastQCorrect = isCorrect;
+            p.lastQTime = elapsedSec;
+            if (isCorrect) {
+                p.correctCount += 1;
+                p.totalCorrectTime += elapsedSec;
+            }
+
+            updateHostAnsweredCounter();
+            checkAllPlayersAnswered();
+        }
+    }
+
+    function broadcastToPlayers(payload) {
+        Object.values(playerConns).forEach(conn => {
+            if (conn && conn.open) {
+                try { conn.send(payload); } catch (e) {}
+            }
+        });
+    }
+
+    function updateLobbyPlayersUI() {
+        const list = Object.values(playersMap);
+        document.getElementById('lobby-player-count').textContent = `${list.length} người`;
+        const container = document.getElementById('lobby-players-list');
+        if (list.length === 0) {
+            container.innerHTML = `<span class="text-xs text-slate-500 italic">Đang chờ thí sinh quét mã QR hoặc nhập mã phòng...</span>`;
+            return;
+        }
+        container.innerHTML = list.map(p => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">
+                <i class="fa-solid ${p.isBot ? 'fa-robot text-cyan-400' : 'fa-user text-emerald-400'}"></i>
+                ${escapeHtml(p.name)}
+            </span>
+        `).join('');
+    }
+
+    function copyRoomLink() {
+        const { url } = getEffectiveJoinUrl(roomCode);
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Đã sao chép đường dẫn / mã phòng thi!', 'success');
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 7: THÍ SINH THAM GIA PHÒNG THI
+     * ============================================================================
+     */
+    function joinAsPlayer() {
+        const code = document.getElementById('input-join-code').value.trim();
+        const name = document.getElementById('input-player-name').value.trim();
+
+        if (!code || code.length < 4) {
+            showToast('Vui lòng nhập đúng mã phòng 4 chữ số!', 'error');
+            return;
+        }
+        if (!name) {
+            showToast('Vui lòng nhập họ tên hoặc tên đội của bạn!', 'error');
+            return;
+        }
+
+        role = 'player';
+        roomCode = code;
+        myPlayerName = name;
+        myPlayerId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+        showToast(`Đang kết nối tới phòng ${code}...`, 'info');
+
+        peer = new Peer();
+        peer.on('open', () => {
+            hostConn = peer.connect(`pccc-arena-host-${code}`, { reliable: true });
+
+            hostConn.on('open', () => {
+                hostConn.send({
+                    type: 'JOIN_REQUEST',
+                    playerId: myPlayerId,
+                    name: myPlayerName
+                });
+            });
+
+            hostConn.on('data', (msg) => {
+                handlePlayerReceiveMessage(msg);
+            });
+
+            hostConn.on('error', () => {
+                showToast('Không tìm thấy phòng thi này. Kiểm tra lại mã phòng!', 'error');
+            });
+        });
+
+        peer.on('error', () => {
+            showToast('Không thể kết nối tới máy Chủ phòng. Vui lòng kiểm tra mã phòng.', 'error');
+        });
+    }
+
+    function handlePlayerReceiveMessage(msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'JOIN_ACCEPTED') {
+            switchView('view-player-lobby');
+            document.getElementById('btn-home-nav').classList.remove('hidden');
+            document.getElementById('player-room-badge').textContent = msg.roomCode;
+            document.getElementById('player-welcome-name').textContent = `Xin chào, ${msg.playerName}!`;
+            showToast('Đã vào phòng thi thành công!', 'success');
+        }
+
+        if (msg.type === 'WHEEL_OPEN') {
+            switchView('view-player-wheel');
+            const arc = (2 * Math.PI) / 20;
+            const initAngle = -Math.PI / 2 - ((msg.selectedDeckIdx || 0) + 0.5) * arc;
+            drawDeckWheel(initAngle, 'player-wheel-canvas');
+            document.getElementById('player-wheel-status').textContent = 'Chủ phòng đã mở vòng quay chọn đề...';
+        }
+
+        if (msg.type === 'WHEEL_SPIN') {
+            runPlayerSyncedWheel(msg.startAngle, msg.totalRotation, msg.durationMs, msg.targetIdx);
+        }
+
+        if (msg.type === 'WHEEL_CLOSE') {
+            switchView('view-player-lobby');
+            const deckStr = String((msg.selectedDeckIdx || 0) + 1).padStart(2, '0');
+            showToast(`Chủ phòng đã chốt Đề ${deckStr}! Chuẩn bị vào thi...`, 'info');
+        }
+
+        if (msg.type === 'QUESTION_SHOW_FOR_MC') {
+            currentQIndex = msg.qIndex;
+            showPlayerQuestionForMC(msg.question);
+        }
+
+        if (msg.type === 'QUESTION_COUNTDOWN_START') {
+            currentQIndex = msg.qIndex;
+            answerDurationSec = msg.answerDuration || 15;
+            startPlayerCountdownAndAnswer(msg.question);
+        }
+
+        if (msg.type === 'QUESTION_RESULT') {
+            clearInterval(timerInterval);
+            renderLeaderboardView(msg.leaderboard, msg.correctIndex, msg.correctText, msg.qIndex, msg.isFinal);
+        }
+
+        if (msg.type === 'RETURN_LOBBY') {
+            switchView('view-player-lobby');
+            showToast('Chủ phòng đang chọn bộ đề mới!', 'info');
+        }
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 8: LUỒNG THI ĐẤU CỐT LÕI:
+     * 1. HIỆN CÂU HỎI ĐỂ MC ĐỌC ĐỀ (CỔNG TRẢ LỜI KHÓA)
+     * 2. CHỦ PHÒNG ẤN BẮT ĐẦU -> ĐẾM NGƯỢC 5S (SỐ NGUYÊN, KHÔNG PHÁT SÁNG)
+     * 3. HẾT 5S -> MỞ CỔNG TRẢ LỜI (KHÔNG HIỆN ĐỒNG HỒ CHẠY GIÂY; CHỈ HIỆN SAU KHI CHỐT)
+     * ============================================================================
+     */
+    function startMatchAsHost() {
+        const list = Object.values(playersMap);
+        if (list.length === 0) {
+            showToast('Chưa có thí sinh nào trong phòng! Hãy mời thí sinh vào phòng trước.', 'warning');
+            return;
+        }
+
+        answerDurationSec = parseInt(document.getElementById('select-answer-duration').value, 10) || 15;
+        matchDeck = twentyDecks[selectedDeckIdx];
+        currentQIndex = 0;
+
+        list.forEach(p => {
+            p.correctCount = 0;
+            p.totalCorrectTime = 0;
+            p.lastQCorrect = null;
+            p.lastQTime = null;
+            p.lastQChoice = null;
+        });
+
+        if (isSimulationMode && !playersMap['host_player']) {
+            myPlayerId = 'host_player';
+            playersMap[myPlayerId] = {
+                id: myPlayerId,
+                name: 'Bạn (Thí sinh trực tiếp)',
+                isBot: false,
+                correctCount: 0,
+                totalCorrectTime: 0,
+                lastQCorrect: null,
+                lastQTime: null,
+                lastQChoice: null
+            };
+        }
+
+        showHostQuestionForMC(0);
+    }
+
+    function showHostQuestionForMC(qIdx) {
+        currentQIndex = qIdx;
+        questionPhase = 'reading';
+        clearInterval(timerInterval);
+        botTimeouts.forEach(t => clearTimeout(t));
+        botTimeouts = [];
+
+        Object.values(playersMap).forEach(p => {
+            p.lastQCorrect = null;
+            p.lastQTime = null;
+            p.lastQChoice = null;
+        });
+
+        const qObj = matchDeck[currentQIndex];
+
+        switchView('view-host-game');
+        document.getElementById('host-deck-badge').textContent = `ĐỀ ${String(selectedDeckIdx + 1).padStart(2, '0')}`;
+        document.getElementById('host-q-index').textContent = qIdx + 1;
+        document.getElementById('host-phase-label').textContent = 'GIAI ĐOẠN 1';
+        document.getElementById('host-timer-value').textContent = 'MC ĐỌC ĐỀ';
+        document.getElementById('host-timer-value').className = 'text-lg sm:text-xl font-black font-mono-num text-cyan-300';
+
+        document.getElementById('host-mc-read-bar').classList.remove('hidden');
+        document.getElementById('host-q-text').textContent = qObj.q;
+
+        const optGrid = document.getElementById('host-options-grid');
+        optGrid.innerHTML = qObj.opts.map((opt, idx) => `
+            <div id="host-opt-${idx}" class="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border-2 border-slate-800 flex items-center gap-3.5 transition">
+                <span class="w-9 h-9 rounded-xl bg-slate-800 text-slate-200 font-black flex items-center justify-center shrink-0">
+                    ${['A', 'B', 'C', 'D'][idx]}
+                </span>
+                <span class="text-sm sm:text-base font-bold text-slate-100">${escapeHtml(opt)}</span>
+            </div>
+        `).join('');
+
+        document.getElementById('host-status-hint').innerHTML = `<i class="fa-solid fa-microphone mr-1"></i> Câu hỏi đã hiện để MC đọc đề — Bấm "BẮT ĐẦU ĐẾM NGƯỢC 5S" khi đọc xong!`;
+        updateHostAnsweredCounter();
+
+        broadcastToPlayers({
+            type: 'QUESTION_SHOW_FOR_MC',
+            qIndex: currentQIndex,
+            question: { q: qObj.q, opts: qObj.opts }
+        });
+
+        if (isSimulationMode) {
+            renderSimPlayerPad(qObj);
+        }
+    }
+
+    function hostTriggerQuestionStart() {
+        if (questionPhase !== 'reading') return;
+        const qObj = matchDeck[currentQIndex];
+        questionPhase = 'countdown5';
+        phaseStartTime = performance.now();
+
+        document.getElementById('host-mc-read-bar').classList.add('hidden');
+
+        broadcastToPlayers({
+            type: 'QUESTION_COUNTDOWN_START',
+            qIndex: currentQIndex,
+            answerDuration: answerDurationSec,
+            question: { q: qObj.q, opts: qObj.opts }
+        });
+
+        if (isSimulationMode) {
+            scheduleBotAnswers(qObj);
+        }
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            const now = performance.now();
+            const elapsed = (now - phaseStartTime) / 1000;
+
+            if (elapsed < 5.0) {
+                questionPhase = 'countdown5';
+                const rem5 = Math.ceil(5.0 - elapsed);
+                document.getElementById('host-phase-label').textContent = 'ĐẾM NGƯỢC CHUẨN BỊ';
+                document.getElementById('host-timer-value').textContent = `${rem5}s`;
+                document.getElementById('host-timer-value').className = 'text-2xl sm:text-3xl font-black font-mono-num text-amber-400 animate-countdown';
+                document.getElementById('host-status-hint').innerHTML = `<i class="fa-solid fa-lock mr-1"></i> Đang đếm ngược 5s: Cổng nhận đáp án đang khóa...`;
+            } else {
+                if (questionPhase === 'countdown5') {
+                    questionPhase = 'answering';
+                    openTimestamp = phaseStartTime + 5000;
+                    document.getElementById('host-phase-label').textContent = 'CỔNG ĐÁP ÁN';
+                    document.getElementById('host-timer-value').textContent = 'ĐANG MỞ';
+                    document.getElementById('host-timer-value').className = 'text-xl sm:text-2xl font-black font-mono-num text-emerald-400';
+                    document.getElementById('host-status-hint').innerHTML = `<i class="fa-solid fa-bolt text-emerald-400 mr-1"></i> ĐÃ MỞ CỔNG NHẬN ĐÁP ÁN! Hệ thống đang ghi nhận tốc độ thí sinh...`;
+                    if (isSimulationMode) {
+                        const simHint = document.getElementById('sim-tap-status');
+                        if (simHint) simHint.textContent = 'ĐÃ MỞ CỔNG! Bấm chọn đáp án ngay!';
+                    }
+                }
+
+                const ansElapsed = (now - openTimestamp) / 1000;
+                if (ansElapsed >= answerDurationSec) {
+                    finishCurrentQuestion();
+                }
+            }
+        }, 40);
+    }
+
+    function showPlayerQuestionForMC(qData) {
+        clearInterval(timerInterval);
+        playerLockedAnswer = null;
+        playerDraftChoice = null;
+
+        switchView('view-player-game');
+        document.getElementById('player-q-index').textContent = currentQIndex + 1;
+        document.getElementById('player-phase-text').textContent = 'MC ĐỌC ĐỀ';
+        document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-cyan-400';
+        document.getElementById('player-timer-num').textContent = 'CHỜ BẮT ĐẦU';
+        document.getElementById('player-timer-num').className = 'text-sm sm:text-base font-black font-mono-num text-white';
+
+        document.getElementById('player-q-text').textContent = qData.q;
+        document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-xs font-bold text-center';
+        document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-headphones mr-1"></i> MC đang đọc đề... Chờ Chủ phòng ấn Bắt đầu để đếm ngược 5s!`;
+
+        const container = document.getElementById('player-options-container');
+        container.innerHTML = qData.opts.map((opt, idx) => `
+            <button id="p-opt-btn-${idx}" disabled class="option-btn w-full p-4 sm:p-5 rounded-2xl bg-slate-900/80 border-2 border-slate-800 text-left flex items-center gap-3.5 opacity-85 cursor-not-allowed">
+                <span class="w-10 h-10 rounded-xl bg-slate-800 text-slate-300 font-black text-base flex items-center justify-center shrink-0">
+                    ${['A', 'B', 'C', 'D'][idx]}
+                </span>
+                <span class="text-sm sm:text-base font-bold text-slate-200 leading-snug">${escapeHtml(opt)}</span>
+            </button>
+        `).join('');
+    }
+
+    function startPlayerCountdownAndAnswer(qData) {
+        playerLockedAnswer = null;
+        playerDraftChoice = null;
+        const startT = performance.now();
+
+        switchView('view-player-game');
+        document.getElementById('player-q-index').textContent = currentQIndex + 1;
+        document.getElementById('player-q-text').textContent = qData.q;
+
+        const container = document.getElementById('player-options-container');
+        container.innerHTML = qData.opts.map((opt, idx) => `
+            <button id="p-opt-btn-${idx}" onclick="handlePlayerTapOption(${idx}, ${startT})" class="option-btn w-full p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-700 text-left flex items-center gap-3.5 shadow-lg">
+                <span class="w-10 h-10 rounded-xl bg-slate-800 text-white font-black text-base flex items-center justify-center shrink-0">
+                    ${['A', 'B', 'C', 'D'][idx]}
+                </span>
+                <span class="text-sm sm:text-base font-bold text-slate-100 leading-snug">${escapeHtml(opt)}</span>
+            </button>
+        `).join('');
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            const now = performance.now();
+            const elapsed = (now - startT) / 1000;
+
+            if (elapsed < 5.0) {
+                const rem5 = Math.ceil(5.0 - elapsed);
+                document.getElementById('player-phase-text').textContent = 'ĐẾM NGƯỢC';
+                document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-amber-400';
+                document.getElementById('player-timer-num').textContent = `${rem5}s`;
+                document.getElementById('player-timer-num').className = 'text-xl font-black font-mono-num text-amber-400';
+                document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold text-center';
+                document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-hand-pointer mr-1"></i> Đang đếm ngược 5s: Ấn tự do chưa chốt — Hết 5s mới mở cổng!`;
+            } else {
+                const ansElapsed = elapsed - 5.0;
+                const ansRem = Math.max(0, answerDurationSec - ansElapsed);
+
+                if (playerLockedAnswer === null) {
+                    document.getElementById('player-phase-text').textContent = 'TRẢ LỜI';
+                    document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-emerald-400';
+                    document.getElementById('player-timer-num').textContent = 'ĐANG MỞ';
+                    document.getElementById('player-timer-num').className = 'text-base sm:text-lg font-black font-mono-num text-emerald-400';
+                    document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold text-center animate-pulse';
+                    document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> CỔNG ĐÃ MỞ! CHẠM ĐÁP ÁN NGAY!`;
+                }
+
+                if (ansRem <= 0) {
+                    clearInterval(timerInterval);
+                }
+            }
+        }, 30);
+    }
+
+    function handlePlayerTapOption(choiceIdx, startT) {
+        const elapsed = (performance.now() - startT) / 1000;
+
+        if (elapsed < 5.0) {
+            playerDraftChoice = choiceIdx;
+            return;
+        }
+
+        if (playerLockedAnswer !== null) return;
+        playerLockedAnswer = choiceIdx;
+        const reactionSec = Math.max(0.01, elapsed - 5.0);
+
+        [0, 1, 2, 3].forEach(i => {
+            const btn = document.getElementById(`p-opt-btn-${i}`);
+            if (!btn) return;
+            btn.disabled = true;
+            if (i === choiceIdx) {
+                btn.className = 'option-btn w-full p-4 sm:p-5 rounded-2xl bg-cyan-500/25 border-2 border-cyan-400 text-left flex items-center gap-3.5 shadow-xl shadow-cyan-500/20';
+            } else {
+                btn.className = 'option-btn w-full p-4 sm:p-5 rounded-2xl bg-slate-950/60 border-2 border-slate-800/60 opacity-45 text-left flex items-center gap-3.5';
+            }
+        });
+
+        document.getElementById('player-phase-text').textContent = 'ĐÃ CHỐT';
+        document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-cyan-300';
+        document.getElementById('player-timer-num').textContent = `${reactionSec.toFixed(2)}s`;
+        document.getElementById('player-timer-num').className = 'text-xl font-black font-mono-num text-cyan-300';
+
+        document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-200 text-xs font-extrabold text-center';
+        document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> Đã chốt đáp án ${['A', 'B', 'C', 'D'][choiceIdx]} trong ${reactionSec.toFixed(2)}s! Chờ kết quả...`;
+
+        if (hostConn && hostConn.open) {
+            hostConn.send({
+                type: 'SUBMIT_ANSWER',
+                playerId: myPlayerId,
+                choice: choiceIdx
+            });
+        }
+    }
+
+    function renderSimPlayerPad(qObj) {
+        let pad = document.getElementById('sim-player-pad');
+        if (!pad) {
+            pad = document.createElement('div');
+            pad.id = 'sim-player-pad';
+            pad.className = 'mt-5 p-4 rounded-2xl bg-cyan-950/30 border border-cyan-500/30 space-y-3';
+            document.getElementById('host-question-content').appendChild(pad);
+        }
+        pad.innerHTML = `
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-cyan-300"><i class="fa-solid fa-gamepad mr-1"></i> Bảng Bấm Của Bạn (Chế độ chơi thử 1 máy):</span>
+                <span id="sim-tap-status" class="text-xs font-bold text-cyan-200">MC đang đọc đề — Chờ bấm Bắt đầu đếm ngược 5s</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                ${['A', 'B', 'C', 'D'].map((label, idx) => `
+                    <button id="sim-btn-${idx}" onclick="handleSimPlayerTap(${idx})" class="py-3 px-4 rounded-xl bg-slate-900 border-2 border-slate-700 font-black text-sm text-white transition active:scale-95">
+                        Chọn ${label}
+                    </button>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function handleSimPlayerTap(choiceIdx) {
+        if (questionPhase === 'reading') {
+            document.getElementById('sim-tap-status').textContent = 'MC đang đọc đề — Chờ Chủ phòng bấm Bắt đầu!';
+            return;
+        }
+        if (questionPhase === 'countdown5') {
+            document.getElementById('sim-tap-status').textContent = 'Đang đếm ngược 5s — Đợi hết 5s mới mở cổng!';
+            return;
+        }
+        if (questionPhase !== 'answering') return;
+        const p = playersMap[myPlayerId];
+        if (!p || p.lastQChoice !== null) return;
+
+        const elapsedSec = Math.max(0.01, (performance.now() - openTimestamp) / 1000);
+        const currentQ = matchDeck[currentQIndex];
+        const isCorrect = (choiceIdx === currentQ.ans);
+
+        p.lastQChoice = choiceIdx;
+        p.lastQCorrect = isCorrect;
+        p.lastQTime = elapsedSec;
+        if (isCorrect) {
+            p.correctCount += 1;
+            p.totalCorrectTime += elapsedSec;
+        }
+
+        [0, 1, 2, 3].forEach(i => {
+            const btn = document.getElementById(`sim-btn-${i}`);
+            if (btn) {
+                btn.disabled = true;
+                if (i === choiceIdx) {
+                    btn.className = 'py-3 px-4 rounded-xl bg-cyan-500/30 border-2 border-cyan-400 font-black text-sm text-cyan-200';
+                }
+            }
+        });
+        document.getElementById('sim-tap-status').textContent = `Đã chốt ${['A', 'B', 'C', 'D'][choiceIdx]} sau ${elapsedSec.toFixed(2)}s!`;
+        updateHostAnsweredCounter();
+        checkAllPlayersAnswered();
+    }
+
+    function scheduleBotAnswers(qObj) {
+        Object.values(playersMap).filter(p => p.isBot).forEach(bot => {
+            const reactionDelayMs = 5000 + (600 + Math.random() * 3600);
+            const tId = setTimeout(() => {
+                if (questionPhase !== 'answering' || bot.lastQChoice !== null) return;
+                const willBeCorrect = Math.random() < 0.72;
+                const choice = willBeCorrect ? qObj.ans : ((qObj.ans + 1 + Math.floor(Math.random() * 3)) % 4);
+                const elapsedSec = Math.max(0.05, (performance.now() - openTimestamp) / 1000);
+
+                bot.lastQChoice = choice;
+                bot.lastQCorrect = (choice === qObj.ans);
+                bot.lastQTime = elapsedSec;
+                if (bot.lastQCorrect) {
+                    bot.correctCount += 1;
+                    bot.totalCorrectTime += elapsedSec;
+                }
+                updateHostAnsweredCounter();
+                checkAllPlayersAnswered();
+            }, reactionDelayMs);
+            botTimeouts.push(tId);
+        });
+    }
+
+    function updateHostAnsweredCounter() {
+        const list = Object.values(playersMap);
+        const answered = list.filter(p => p.lastQChoice !== null).length;
+        document.getElementById('host-answered-counter').textContent = `${answered} / ${list.length}`;
+    }
+
+    function checkAllPlayersAnswered() {
+        const list = Object.values(playersMap);
+        if (list.length > 0 && list.every(p => p.lastQChoice !== null)) {
+            setTimeout(() => {
+                if (questionPhase === 'answering') {
+                    finishCurrentQuestion();
+                }
+            }, 500);
+        }
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 9: CHỐT CÂU HỎI & CẬP NHẬT BẢNG XẾP HẠNG (ĐÚNG NHIỀU & NHANH NHẤT)
+     * ============================================================================
+     */
+    function finishCurrentQuestion() {
+        if (questionPhase === 'finished') return;
+        questionPhase = 'finished';
+        clearInterval(timerInterval);
+        botTimeouts.forEach(t => clearTimeout(t));
+        botTimeouts = [];
+
+        const qObj = matchDeck[currentQIndex];
+        const correctIdx = qObj.ans;
+        const correctLabel = `${['A', 'B', 'C', 'D'][correctIdx]}. ${qObj.opts[correctIdx]}`;
+
+        const rankedList = Object.values(playersMap).sort((a, b) => {
+            if (b.correctCount !== a.correctCount) {
+                return b.correctCount - a.correctCount;
+            }
+            return a.totalCorrectTime - b.totalCorrectTime;
+        });
+
+        const isFinal = (currentQIndex >= matchDeck.length - 1);
+
+        broadcastToPlayers({
+            type: 'QUESTION_RESULT',
+            qIndex: currentQIndex,
+            correctIndex: correctIdx,
+            correctText: correctLabel,
+            leaderboard: rankedList,
+            isFinal: isFinal
+        });
+
+        renderLeaderboardView(rankedList, correctIdx, correctLabel, currentQIndex, isFinal);
+    }
+
+    function renderLeaderboardView(rankedList, correctIdx, correctLabel, qIdx, isFinal) {
+        switchView('view-leaderboard');
+
+        document.getElementById('lb-subtitle').textContent = isFinal
+            ? `HOÀN THÀNH 10 / 10 CÂU HỎI — BỘ ĐỀ ${String(selectedDeckIdx + 1).padStart(2, '0')}`
+            : `KẾT QUẢ SAU CÂU ${qIdx + 1} / 10`;
+
+        document.getElementById('lb-main-title').textContent = isFinal
+            ? 'BẢNG XẾP HẠNG CHUNG CUỘC'
+            : 'BẢNG XẾP HẠNG CẬP NHẬT';
+
+        document.getElementById('lb-correct-answer-box').textContent = `Đáp án đúng: ${correctLabel}`;
+
+        if (myPlayerId) {
+            const me = rankedList.find(p => p.id === myPlayerId);
+            if (me) {
+                document.getElementById('player-my-score-pill').textContent = `Đúng: ${me.correctCount}`;
+            }
+        }
+
+        const podium = document.getElementById('lb-podium-container');
+        if (isFinal && rankedList.length > 0) {
+            podium.classList.remove('hidden');
+            const top1 = rankedList[0];
+            const top2 = rankedList[1];
+            const top3 = rankedList[2];
+
+            podium.innerHTML = `
+                <div class="text-center flex flex-col items-center">
+                    ${top2 ? `
+                        <div class="text-xs font-extrabold text-slate-200 truncate max-w-[110px] mb-1">${escapeHtml(top2.name)}</div>
+                        <div class="text-[11px] font-mono-num text-cyan-300 mb-1">${top2.correctCount} đúng • ${top2.totalCorrectTime.toFixed(2)}s</div>
+                        <div class="w-full h-24 rounded-t-2xl bg-gradient-to-t from-slate-700 to-slate-500 border-t-2 border-slate-300 flex items-center justify-center font-black text-2xl text-white shadow-lg">2</div>
+                    ` : ''}
+                </div>
+                <div class="text-center flex flex-col items-center">
+                    <i class="fa-solid fa-crown text-amber-400 text-2xl mb-1 animate-bounce"></i>
+                    <div class="text-xs sm:text-sm font-black text-amber-300 truncate max-w-[130px] mb-1">${escapeHtml(top1.name)}</div>
+                    <div class="text-[11px] font-mono-num text-emerald-300 font-bold mb-1">${top1.correctCount} đúng • ${top1.totalCorrectTime.toFixed(2)}s</div>
+                    <div class="w-full h-32 rounded-t-2xl bg-gradient-to-t from-amber-600 to-yellow-400 border-t-2 border-yellow-200 flex items-center justify-center font-black text-3xl text-slate-950 shadow-xl">1</div>
+                </div>
+                <div class="text-center flex flex-col items-center">
+                    ${top3 ? `
+                        <div class="text-xs font-extrabold text-slate-200 truncate max-w-[110px] mb-1">${escapeHtml(top3.name)}</div>
+                        <div class="text-[11px] font-mono-num text-amber-300 mb-1">${top3.correctCount} đúng • ${top3.totalCorrectTime.toFixed(2)}s</div>
+                        <div class="w-full h-20 rounded-t-2xl bg-gradient-to-t from-orange-800 to-amber-700 border-t-2 border-amber-500 flex items-center justify-center font-black text-2xl text-white shadow-lg">3</div>
+                    ` : ''}
+                </div>
+            `;
+        } else {
+            podium.classList.add('hidden');
+        }
+
+        const rowsContainer = document.getElementById('lb-rows-container');
+        rowsContainer.innerHTML = rankedList.map((p, index) => {
+            const rank = index + 1;
+            const isMe = p.id === myPlayerId;
+            let rankBadge = `<span class="font-mono-num font-bold text-slate-400">#${rank}</span>`;
+            if (rank === 1) rankBadge = `<span class="px-2 py-0.5 rounded-lg bg-amber-500/25 text-amber-300 font-black text-xs">🥇 1</span>`;
+            if (rank === 2) rankBadge = `<span class="px-2 py-0.5 rounded-lg bg-slate-400/25 text-slate-200 font-black text-xs">🥈 2</span>`;
+            if (rank === 3) rankBadge = `<span class="px-2 py-0.5 rounded-lg bg-orange-600/25 text-orange-300 font-black text-xs">🥉 3</span>`;
+
+            let lastQStatus = `<span class="text-slate-500 text-xs">Chưa trả lời</span>`;
+            if (p.lastQChoice !== null) {
+                const choiceLetter = ['A', 'B', 'C', 'D'][p.lastQChoice];
+                if (p.lastQCorrect) {
+                    lastQStatus = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-xs font-bold font-mono-num">✓ ${choiceLetter} (${p.lastQTime.toFixed(2)}s)</span>`;
+                } else {
+                    lastQStatus = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-xs font-bold font-mono-num">✕ ${choiceLetter} (${p.lastQTime.toFixed(2)}s)</span>`;
+                }
+            }
+
+            return `
+                <div class="grid grid-cols-12 items-center px-4 py-3.5 text-sm ${isMe ? 'bg-cyan-500/10' : ''}">
+                    <div class="col-span-2 text-center">${rankBadge}</div>
+                    <div class="col-span-5 font-bold text-white truncate pr-2">
+                        ${escapeHtml(p.name)} ${isMe ? '<span class="text-[10px] text-cyan-400 font-extrabold">(Bạn)</span>' : ''}
+                    </div>
+                    <div class="col-span-2 text-center">${lastQStatus}</div>
+                    <div class="col-span-3 text-right font-mono-num">
+                        <span class="font-black text-emerald-400">${p.correctCount} đúng</span>
+                        <span class="block text-[11px] text-slate-400">Tổng: ${p.totalCorrectTime.toFixed(2)}s</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if (role === 'host') {
+            document.getElementById('lb-host-controls').classList.remove('hidden');
+            document.getElementById('lb-player-wait-note').classList.add('hidden');
+            if (isFinal) {
+                document.getElementById('btn-next-question').classList.add('hidden');
+                document.getElementById('btn-restart-lobby').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next-question').classList.remove('hidden');
+                document.getElementById('btn-restart-lobby').classList.add('hidden');
+            }
+        } else {
+            document.getElementById('lb-host-controls').classList.add('hidden');
+            document.getElementById('lb-player-wait-note').classList.remove('hidden');
+        }
+    }
+
+    function hostPrepareNextQuestion() {
+        const nextIdx = currentQIndex + 1;
+        if (nextIdx >= matchDeck.length) return;
+        showHostQuestionForMC(nextIdx);
+    }
+
+    function returnHostToLobby() {
+        broadcastToPlayers({ type: 'RETURN_LOBBY' });
+        switchView('view-host-lobby');
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 10: QUẢN LÝ NGÂN HÀNG 200 CÂU HỎI (NHẬP TEXT / FILE / KHÔI PHỤC)
+     * ============================================================================
+     */
+    function openBankModal() {
+        document.getElementById('modal-bank').classList.remove('hidden');
+    }
+
+    function resetDefault200Bank() {
+        localStorage.removeItem('pccc_quiz_bank_v1');
+        questionBank = buildDefault200Questions();
+        regenerateDecks(false);
+        showToast('Đã khôi phục nguyên bản 200 câu hỏi PCCC & CNCH!', 'success');
+    }
+
+    function handleImportBankFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('textarea-bank-import').value = e.target.result;
+            showToast('Đã đọc nội dung tệp! Bấm "Áp Dụng & Chia 20 Bộ Đề" để lưu.', 'info');
+        };
+        reader.readAsText(file, 'UTF-8');
+    }
+
+    function parseAndSaveCustomBank() {
+        const raw = document.getElementById('textarea-bank-import').value.trim();
+        if (!raw) {
+            showToast('Vui lòng dán nội dung câu hỏi vào ô trống trước!', 'warning');
+            return;
+        }
+
+        let parsedList = [];
+        if (raw.startsWith('[')) {
+            try {
+                const arr = JSON.parse(raw);
+                parsedList = arr.filter(x => x && x.q && Array.isArray(x.opts) && x.opts.length >= 2).map((x, idx) => ({
+                    id: idx + 1,
+                    q: String(x.q).trim(),
+                    opts: x.opts.slice(0, 4).map(o => String(o).trim()),
+                    ans: typeof x.ans === 'number' ? x.ans : 0
+                }));
+            } catch (e) {
+                showToast('Định dạng JSON không hợp lệ!', 'error');
+                return;
+            }
+        } else {
+            const blocks = raw.split(/(?=(?:Câu|Question)\s*\d+[\.\:\)])/i).map(b => b.trim()).filter(Boolean);
+            blocks.forEach((block, idx) => {
+                const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (lines.length < 3) return;
+
+                let qText = lines[0].replace(/^(?:Câu|Question)\s*\d+[\.\:\)]\s*/i, '');
+                const opts = [];
+                let ansIdx = 0;
+
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i];
+                    const optMatch = line.match(/^([A-D])[\.\)\:]\s*(.+)$/i);
+                    const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer)\s*[\:\-]?\s*([A-D])/i);
+                    if (optMatch) {
+                        opts.push(optMatch[2].trim());
+                    } else if (ansMatch) {
+                        ansIdx = ['A', 'B', 'C', 'D'].indexOf(ansMatch[1].toUpperCase());
+                    } else if (opts.length === 0) {
+                        qText += ' ' + line;
+                    }
+                }
+
+                if (qText && opts.length >= 2) {
+                    while (opts.length < 4) opts.push('Phương án khác');
+                    parsedList.push({
+                        id: idx + 1,
+                        q: qText,
+                        opts: opts.slice(0, 4),
+                        ans: Math.max(0, ansIdx)
+                    });
+                }
+            });
+        }
+
+        if (parsedList.length < 10) {
+            showToast(`Chỉ nhận diện được ${parsedList.length} câu hợp lệ (cần tối thiểu 10 câu).`, 'error');
+            return;
+        }
+
+        questionBank = parsedList;
+        localStorage.setItem('pccc_quiz_bank_v1', JSON.stringify(questionBank));
+        regenerateDecks(false);
+        document.getElementById('modal-bank').classList.add('hidden');
+        showToast(`Đã nạp thành công ${questionBank.length} câu hỏi và chia thành 20 bộ đề!`, 'success');
+    }
+
+    /**
+     * ============================================================================
+     * PHẦN 11: TIỆN ÍCH ĐIỀU HƯỚNG & THÔNG BÁO GIAO DIỆN
+     * ============================================================================
+     */
+    function switchView(viewId) {
+        const views = [
+            'view-landing',
+            'view-host-lobby',
+            'view-player-lobby',
+            'view-player-wheel',
+            'view-host-game',
+            'view-player-game',
+            'view-leaderboard'
+        ];
+        views.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+        const target = document.getElementById(viewId);
+        if (target) target.classList.remove('hidden');
+    }
+
+    function confirmReturnHome() {
+        if (!role) return;
+        document.getElementById('modal-confirm-exit').classList.remove('hidden');
+    }
+
+    function executeReturnHome() {
+        document.getElementById('modal-confirm-exit').classList.add('hidden');
+        clearInterval(timerInterval);
+        botTimeouts.forEach(t => clearTimeout(t));
+        botTimeouts = [];
+        if (peer) {
+            try { peer.destroy(); } catch (e) {}
+            peer = null;
+        }
+        role = null;
+        isSimulationMode = false;
+        playersMap = {};
+        playerConns = {};
+        document.getElementById('btn-home-nav').classList.add('hidden');
+        switchView('view-landing');
+    }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+            success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+            error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+            warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+            info: 'bg-slate-900/95 border-cyan-500/60 text-cyan-200'
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2.5 transition transform duration-200 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<i class="fa-solid fa-circle-info shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 250);
+        }, 3400);
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+    </script>
+</body>
+</html>
