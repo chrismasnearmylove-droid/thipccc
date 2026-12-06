@@ -626,351 +626,1251 @@ D. 112
     <script>
     /**
      * ============================================================================
-     * PHẦN 1: BỘ TẠO MÃ QR THUẦN JAVASCRIPT NỘI BỘ (CHUẨN ISO/IEC 18004)
-     * Không phụ thuộc CDN bên ngoài, không bao giờ lỗi "Không tìm thấy dữ liệu"
+     * PHẦN 2: NGÂN HÀNG 200 CÂU HỎI CHUẨN TỪ TÀI LIỆU ÔN TẬP PCCC & CNCH
      * ============================================================================
      */
-    const InternalQR = (() => {
-        const EXP = new Array(512);
-        const LOG = new Array(256);
-        let x = 1;
-        for (let i = 0; i < 255; i++) {
-            EXP[i] = x;
-            LOG[x] = i;
-            x <<= 1;
-            if (x & 0x100) x ^= 0x11d;
-        }
-        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const RAW_200_QUESTIONS_TEXT = `
+Câu 1: Nhà chung cư, nhà ở tập thể có quy mô nào sau đây thuộc diện quản lý của Phòng Cảnh sát PCCC và CNCH (PC07)?
+A. Có nhà cao dưới 5 tầng và tổng diện tích sàn dưới 1.000 m²
+B. Có nhà cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+C. Có nhà cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+D. Không phụ thuộc vào quy mô số tầng và diện tích sàn
+Đáp án B.
+Câu 2: Nhà chung cư, nhà ở tập thể thuộc diện quản lý của UBND cấp xã khi đáp ứng tiêu chí quy mô nào?
+A. Có nhà cao dưới 5 tầng và tổng diện tích sàn dưới 1.000 m²
+B. Có nhà cao dưới 3 tầng và tổng diện tích sàn dưới 500 m²
+C. Có nhà cao từ 5 tầng trở lên và tổng diện tích sàn dưới 1.000 m²
+D. Không thuộc diện quản lý của UBND cấp xã
+Đáp án A.
+Câu 3: Nhà trẻ, trường mẫu giáo, trường mầm non thuộc diện quản lý của UBND cấp xã khi có quy mô nào sau đây?
+A. Có dưới 50 cháu và tổng diện tích sàn dưới 500 m²
+B. Có từ 50 cháu trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+C. Có dưới 100 cháu và tổng diện tích sàn dưới 300 m²
+D. Có dưới 150 cháu và tổng diện tích sàn dưới 2.000 m²
+Đáp án A.
+Câu 4: Nhà trẻ, trường mẫu giáo, trường mầm non có 45 cháu nhưng có tổng diện tích sàn 550 m² thì thuộc thẩm quyền quản lý về PCCC của cơ quan nào?
+A. UBND cấp xã quản lý
+B. Phòng Cảnh sát PCCC và CNCH (PC07) quản lý
+C. Không thuộc diện quản lý về PCCC
+D. Phòng Giáo dục và Đào tạo quản lý
+Đáp án B.
+Câu 5: Trường tiểu học, THCS, THPT, trường phổ thông nhiều cấp học, đại học, cao đẳng, dạy nghề thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Có nhà cao dưới 3 tầng và tổng diện tích sàn dưới 1.500 m²
+B. Có nhà cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+C. Có nhà cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+D. Không phụ thuộc vào quy mô số tầng và diện tích sàn
+Đáp án B.
+Câu 6: Trường tiểu học có nhà cao 02 tầng và tổng diện tích sàn 1.200 m² thuộc diện quản lý về PCCC của cơ quan nào?
+A. UBND cấp xã quản lý
+B. Phòng Cảnh sát PCCC và CNCH (PC07) quản lý
+C. Không thuộc diện quản lý về PCCC
+D. Công an cấp xã trực tiếp quản lý hành chính về PCCC
+Đáp án A.
+Câu 7: Cơ sở nghiên cứu vũ trụ, trung tâm cơ sở dữ liệu chuyên ngành và cơ sở nghiên cứu chuyên ngành khác thuộc diện UBND cấp xã quản lý khi có quy mô nào?
+A. Có nhà cao 02 tầng và tổng diện tích sàn dưới 1.500 m² hoặc có nhà cao 01 tầng và tổng diện tích sàn từ 300 m² đến dưới 1.500 m²
+B. Có nhà cao dưới 3 tầng và tổng diện tích sàn dưới 500 m²
+C. Có nhà cao 01 tầng và tổng diện tích sàn dưới 300 m²
+D. UBND cấp xã không quản lý loại hình cơ sở này
+Đáp án A.
+Câu 8: Bệnh viện thuộc diện quản lý về PCCC của cơ quan nào?
+A. UBND cấp xã quản lý nếu dưới 3 tầng
+B. PC07 quản lý không phụ thuộc vào quy mô
+C. PC07 quản lý nếu có từ 50 giường bệnh trở lên
+D. Sở Y tế phối hợp UBND cấp xã quản lý
+Đáp án B.
+Câu 9: Phòng khám đa khoa, trạm y tế, nhà hộ sinh, nhà điều dưỡng, dưỡng lão thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Có nhà cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 300 m² trở lên
+B. Có nhà cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+C. Có nhà cao từ 2 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+D. Không phụ thuộc vào quy mô
+Đáp án A.
+Câu 10: Trạm y tế cấp xã có nhà cao 01 tầng và tổng diện tích sàn 120 m² thuộc diện quản lý của cơ quan nào?
+A. UBND cấp xã quản lý
+B. Phòng Cảnh sát PCCC và CNCH (PC07) quản lý
+C. Không thuộc diện quản lý về PCCC
+D. Sở Xây dựng quản lý
+Đáp án A.
+Câu 11: Sân vận động thuộc diện quản lý của PC07 khi khán đài có sức chứa bao nhiêu chỗ ngồi?
+A. Từ 1.000 chỗ ngồi trở lên
+B. Từ 2.000 chỗ ngồi trở lên
+C. Từ 3.000 chỗ ngồi trở lên
+D. Từ 5.000 chỗ ngồi trở lên
+Đáp án B.
+Câu 12: Nhà thi đấu, nhà tập luyện các môn thể thao, bể bơi, sân thi đấu có khán đài thuộc diện quản lý của PC07 khi đạt tiêu chí nào?
+A. Có từ 1.000 chỗ ngồi trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+B. Có từ 2.000 chỗ ngồi trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+C. Có từ 5.000 chỗ ngồi trở lên hoặc tổng diện tích sàn từ 5.000 m² trở lên
+D. Có từ 500 chỗ ngồi trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+Đáp án A.
+Câu 13: Nhà hát, rạp chiếu phim, rạp xiếc thuộc thẩm quyền quản lý về PCCC của cơ quan nào?
+A. UBND cấp xã quản lý nếu dưới 300 chỗ ngồi
+B. PC07 quản lý nếu có từ 300 chỗ ngồi trở lên
+C. PC07 quản lý không phụ thuộc vào quy mô
+D. Bộ Văn hóa, Thể thao và Du lịch quản lý
+Đáp án C.
+Câu 14: Trung tâm hội nghị, bảo tàng, thư viện, nhà trưng bày, nhà triển lãm thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Có nhà cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Có nhà cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+C. Có nhà cao từ 2 tầng trở lên hoặc tổng diện tích sàn từ 300 m² trở lên
+D. Không phụ thuộc vào quy mô
+Đáp án A.
+Câu 15: Nhà văn hóa có quy mô từ 100 chỗ ngồi trở lên thuộc thẩm quyền quản lý về PCCC của cơ quan nào?
+A. Phòng Cảnh sát PCCC và CNCH (PC07) quản lý
+B. UBND cấp xã quản lý (PC07 không quản lý)
+C. Không thuộc diện quản lý về PCCC
+D. Sở Văn hóa quản lý
+Đáp án B.
+Câu 16: Cơ sở kinh doanh dịch vụ karaoke, vũ trường, thủy cung, vui chơi giải trí thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Cao 01 tầng và có tổng diện tích sàn dưới 300 m²
+B. Cao từ 2 tầng trở lên hoặc tổng diện tích sàn từ 300 m² trở lên
+C. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+D. Cao từ 4 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+Đáp án B.
+Câu 17: Cơ sở tôn giáo thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Có nhà có tổng diện tích sàn dưới 500 m²
+B. Có nhà có tổng diện tích sàn từ 300 m² trở lên
+C. Có nhà có tổng diện tích sàn từ 500 m² trở lên
+D. Không phụ thuộc vào quy mô
+Đáp án C.
+Câu 18: Công trình di tích lịch sử - văn hóa được phân cấp quản lý về PCCC giữa UBND cấp xã và PC07 như thế nào?
+A. UBND cấp xã quản lý di tích cấp tỉnh; PC07 quản lý di tích cấp quốc gia
+B. UBND cấp xã quản lý di tích cấp huyện; PC07 quản lý di tích cấp tỉnh trở lên
+C. PC07 quản lý tất cả các di tích lịch sử - văn hóa không phụ thuộc cấp hạng
+D. UBND cấp xã quản lý tất cả các di tích trên địa bàn
+Đáp án A.
+Câu 19: Chợ, trung tâm thương mại, siêu thị thuộc diện quản lý của PC07 khi có quy mô tổng diện tích sàn là bao nhiêu?
+A. Từ 200 m² trở lên
+B. Từ 300 m² trở lên
+C. Từ 500 m² trở lên
+D. Từ 2.000 m² trở lên
+Đáp án B.
+Câu 20: Cơ sở kinh doanh dịch vụ ăn uống thuộc diện quản lý của UBND cấp xã khi đáp ứng điều kiện quy mô nào?
+A. Có tổng diện tích phục vụ kinh doanh từ 100 m² trở lên và tổng diện tích sàn dưới 300 m²
+B. Có tổng diện tích sàn dưới 300 m²
+C. Có tổng diện tích phục vụ kinh doanh từ 50 m² trở lên và tổng diện tích sàn dưới 200 m²
+D. Có tổng diện tích sàn dưới 500 m²
+Đáp án A.
+Câu 21: Cơ sở kinh doanh hàng hóa dễ cháy thuộc diện quản lý của PC07 khi có tổng diện tích sàn từ bao nhiêu mét vuông trở lên?
+A. Từ 100 m² trở lên
+B. Từ 200 m² trở lên
+C. Từ 300 m² trở lên
+D. Từ 500 m² trở lên
+Đáp án B.
+Câu 22: Cơ sở kinh doanh hàng hóa khó cháy hoặc hàng hóa không cháy đựng trong bao bì dễ cháy thuộc diện quản lý của PC07 khi có tổng diện tích sàn từ bao nhiêu?
+A. Từ 300 m² trở lên
+B. Từ 500 m² trở lên
+C. Từ 1.000 m² trở lên
+D. Từ 2.000 m² trở lên
+Đáp án C.
+Câu 23: Cửa hàng xăng dầu thuộc thẩm quyền quản lý về PCCC của cơ quan nào?
+A. UBND cấp xã quản lý nếu có dưới 02 cột bơm
+B. PC07 quản lý không phụ thuộc vào quy mô
+C. PC07 quản lý nếu có tổng dung tích bồn chứa từ 50 m³ trở lên
+D. Sở Công Thương quản lý
+Đáp án B.
+Câu 24: Cơ sở kinh doanh khí đốt thuộc diện quản lý của PC07 khi có tổng lượng khí đốt tồn chứa bao nhiêu?
+A. Từ 150 kg trở lên
+B. Từ 300 kg trở lên
+C. Từ 500 kg trở lên
+D. Trên 500 kg
+Đáp án D.
+Câu 25: Khách sạn, nhà khách, nhà nghỉ có quy mô cao 03 tầng và tổng diện tích sàn 400 m² thuộc diện quản lý của cơ quan nào?
+A. UBND cấp xã quản lý
+B. Phòng Cảnh sát PCCC và CNCH (PC07) quản lý
+C. Không thuộc diện quản lý về PCCC
+D. Sở Du lịch quản lý
+Đáp án B.
+Câu 26: Trụ sở làm việc của cơ quan nhà nước thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Có nhà cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Có nhà cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+C. Có nhà cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+D. Không phụ thuộc vào quy mô
+Đáp án A.
+Câu 27: Nhà đa năng, nhà hỗn hợp (trừ nhà ở kết hợp sản xuất, kinh doanh) thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Cao từ 2 tầng trở lên hoặc tổng diện tích sàn từ 300 m² trở lên
+B. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+C. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+D. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+Đáp án B.
+Câu 28: Trạm biến áp có điện áp từ bao nhiêu trở lên thuộc diện quản lý của PC07?
+A. Từ 35 kV trở lên
+B. Từ 110 kV trở lên
+C. Từ 220 kV trở lên
+D. Mọi trạm biến áp không phụ thuộc điện áp
+Đáp án B.
+Câu 29: Cơ sở sản xuất công nghiệp có nhà phục vụ sản xuất thuộc hạng nguy hiểm cháy nổ A, B hoặc hạng nguy hiểm cháy C thuộc diện quản lý của cơ quan nào?
+A. UBND cấp xã quản lý nếu diện tích sàn dưới 200 m²
+B. PC07 quản lý không phụ thuộc vào quy mô (UBND cấp xã không quản lý)
+C. PC07 quản lý nếu diện tích sàn từ 500 m² trở lên
+D. Ban quản lý khu công nghiệp quản lý
+Đáp án B.
+Câu 30: Cơ sở sản xuất công nghiệp có nhà phục vụ sản xuất thuộc hạng nguy hiểm cháy D, E thuộc diện quản lý của PC07 khi đạt tiêu chí quy mô nào?
+A. Có khối tích từ 2.500 m³ trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Có khối tích từ 5.000 m³ trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+C. Có khối tích từ 10.000 m³ trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+D. Có khối tích từ 30.000 m³ trở lên hoặc tổng diện tích sàn từ 10.000 m² trở lên
+Đáp án B.
+Câu 31: Kho chứa hàng hóa có hạng nguy hiểm cháy và cháy nổ A, B, C thuộc diện quản lý của PC07 khi có tổng diện tích sàn từ bao nhiêu?
+A. Từ 100 m² trở lên
+B. Từ 200 m² trở lên
+C. Từ 300 m² trở lên
+D. Không phụ thuộc vào diện tích sàn
+Đáp án B.
+Câu 32: Kho chứa hàng hóa có hạng nguy hiểm cháy D, E thuộc diện quản lý của PC07 khi có quy mô nào?
+A. Có khối tích từ 2.500 m³ trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Có khối tích từ 5.000 m³ trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+C. Có khối tích từ 15.000 m³ trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+D. Không phụ thuộc vào quy mô
+Đáp án B.
+Câu 33: Nhà để xe ô tô, xe máy, nhà trưng bày ô tô, xe máy thuộc diện quản lý của PC07 khi có tổng diện tích sàn từ bao nhiêu mét vuông trở lên?
+A. Từ 100 m² trở lên
+B. Từ 300 m² trở lên
+C. Từ 500 m² trở lên
+D. Từ 2.000 m² trở lên
+Đáp án C.
+Câu 34: Cảng, bến thủy nội địa; bến cảng biển được phân cấp quản lý giữa UBND cấp xã và PC07 như thế nào?
+A. UBND cấp xã quản lý công trình cấp IV; PC07 quản lý công trình từ cấp III trở lên
+B. UBND cấp xã quản lý công trình cấp III, IV; PC07 quản lý công trình từ cấp II trở lên
+C. PC07 quản lý toàn bộ cảng, bến thủy nội địa và bến cảng biển
+D. UBND cấp xã không quản lý loại hình công trình này
+Đáp án A.
+Câu 35: Cảng cá loại nào thuộc diện quản lý của PC07 và cảng cá loại nào thuộc diện quản lý của UBND cấp xã?
+A. PC07 quản lý cảng cá loại I; UBND cấp xã quản lý cảng cá loại II, III
+B. PC07 quản lý cảng cá loại II trở lên; UBND cấp xã quản lý cảng cá loại III
+C. PC07 quản lý tất cả các loại cảng cá
+D. UBND cấp xã quản lý tất cả các loại cảng cá
+Đáp án B.
+Câu 36: Bến xe khách; trung tâm đăng kiểm phương tiện giao thông; trạm dừng nghỉ thuộc diện quản lý của PC07 khi có tổng diện tích sàn từ bao nhiêu?
+A. Từ 300 m² trở lên
+B. Từ 500 m² trở lên
+C. Từ 1.000 m² trở lên
+D. Từ 3.000 m² trở lên
+Đáp án B.
+Câu 37: Hầm đường ô tô thuộc diện quản lý của PC07 khi có chiều dài từ bao nhiêu mét trở lên?
+A. Từ 300 m trở lên
+B. Từ 500 m trở lên
+C. Từ 1.000 m trở lên
+D. Từ 1.500 m trở lên
+Đáp án B.
+Câu 38: Cơ sở sửa chữa, bảo dưỡng phương tiện giao thông cơ giới đường bộ thuộc diện quản lý của PC07 khi có tổng diện tích sàn từ bao nhiêu?
+A. Từ 100 m² trở lên
+B. Từ 300 m² trở lên
+C. Từ 500 m² trở lên
+D. Từ 1.000 m² trở lên
+Đáp án C.
+Câu 39: Nhà ở kết hợp sản xuất, kinh doanh thuộc diện quản lý của UBND cấp xã khi có tổng diện tích phục vụ sản xuất, kinh doanh là bao nhiêu?
+A. Dưới 50 m²
+B. Từ 50 m² đến dưới 200 m²
+C. Từ 100 m² đến dưới 300 m²
+D. Từ 200 m² trở lên
+Đáp án B.
+Câu 40: Bãi chứa hàng hóa, vật tư, phế liệu cháy được có diện tích từ 500 m² trở lên thuộc thẩm quyền quản lý về PCCC của cơ quan nào?
+A. UBND cấp xã quản lý (PC07 không quản lý)
+B. Phòng Cảnh sát PCCC và CNCH (PC07) quản lý
+C. Không thuộc diện quản lý về PCCC
+D. Sở Tài nguyên và Môi trường quản lý
+Đáp án A.
+Câu 41: Theo quy định hiện hành, ai là người có trách nhiệm tổ chức tuyên truyền, phổ biến, giáo dục kiến thức, pháp luật và tổ chức huấn luyện, bồi dưỡng nghiệp vụ PCCC và CNCH cho các đối tượng thuộc phạm vi quản lý của cơ sở?
+A. Người đứng đầu cơ sở
+B. Đội trưởng Đội PCCC cơ sở
+C. Cán bộ quản lý địa bàn của PC07
+D. Chủ tịch UBND cấp xã
+Đáp án A.
+Câu 42: Người đứng đầu cơ sở có trách nhiệm thành lập, duy trì hoạt động Đội PCCC và CNCH cơ sở hoặc Đội PCCC và CNCH chuyên ngành theo quy định tại Điều nào của Luật PCCC và CNCH?
+A. Điều 24
+B. Điều 37
+C. Điều 45
+D. Điều 50
+Đáp án B.
+Câu 43: Tần suất tự kiểm tra thường xuyên về PCCC và CNCH của người đứng đầu cơ sở được quy định như thế nào?
+A. Do người đứng đầu cơ sở quyết định phạm vi, hình thức nhưng không quá 01 tuần một lần
+B. Do người đứng đầu cơ sở quyết định phạm vi, hình thức nhưng không quá 01 tháng một lần
+C. Định kỳ 03 tháng một lần
+D. Định kỳ 06 tháng một lần
+Đáp án B.
+Câu 44: Hình thức ghi nhận kết quả tự kiểm tra thường xuyên về PCCC của người đứng đầu cơ sở được thể hiện như thế nào?
+A. Chỉ cần theo dõi bằng miệng, không cần ghi chép
+B. Thể hiện bằng biên bản hoặc phiếu kiểm tra thường xuyên
+C. Bắt buộc lập Biên bản theo Mẫu số PC02
+D. Bắt buộc lập Báo cáo theo Mẫu số PC04 gửi cơ quan Công an
+Đáp án B.
+Câu 45: Đối với cơ sở thuộc Phụ lục II (Cơ sở có nguy hiểm về cháy, nổ) ban hành kèm theo Nghị định số 105/2025/NĐ-CP, người đứng đầu cơ sở phải tổ chức tự kiểm tra định kỳ với tần suất bao lâu một lần?
+A. 01 tháng một lần
+B. 03 tháng một lần
+C. 06 tháng một lần
+D. 01 năm một lần
+Đáp án C.
+Câu 46: Đối với các cơ sở còn lại thuộc Phụ lục I (không thuộc Phụ lục II) ban hành kèm theo Nghị định số 105/2025/NĐ-CP, người đứng đầu cơ sở phải tổ chức tự kiểm tra định kỳ với tần suất bao lâu một lần?
+A. 03 tháng một lần
+B. 06 tháng một lần
+C. 01 năm một lần
+D. 02 năm một lần
+Đáp án C.
+Câu 47: Biên bản tự kiểm tra định kỳ về PCCC của người đứng đầu cơ sở được lập theo mẫu nào kèm theo Nghị định số 105/2025/NĐ-CP?
+A. Mẫu số PC01
+B. Mẫu số PC02
+C. Mẫu số PC03
+D. Mẫu số PC04
+Đáp án B.
+Câu 48: Nội dung nào sau đây thuộc nội dung tự kiểm tra định kỳ mà KHÔNG liệt kê trong nội dung tự kiểm tra thường xuyên của người đứng đầu cơ sở?
+A. Việc duy trì hoạt động của hệ thống, phương tiện PCCC, CNCH, hệ thống điện phục vụ PCCC
+B. Việc duy trì giải pháp thoát nạn, ngăn cháy, chống cháy lan, chống khói
+C. Việc lắp đặt, duy trì hoạt động của thiết bị truyền tin báo cháy kết nối với Hệ thống Cơ sở dữ liệu về PCCC, CNCH và truyền tin báo cháy; việc khai báo, cập nhật dữ liệu PCCC, CNCH của cơ sở
+D. Việc duy trì nguồn nước chữa cháy
+Đáp án C.
+Câu 49: Nội dung nào sau đây thuộc nội dung tự kiểm tra định kỳ của người đứng đầu cơ sở?
+A. Việc duy trì khoảng cách PCCC, đường giao thông, bãi đỗ xe chữa cháy, khoảng trống phục vụ hoạt động PCCC và CNCH
+B. Việc duy trì các biển cấm, biển báo, biển chỉ dẫn về PCCC và CNCH
+C. Việc lắp đặt, duy trì hoạt động của thiết bị truyền tin báo cháy kết nối với Hệ thống CSDL về PCCC, CNCH
+D. Tất cả các phương án trên đều đúng
+Đáp án D.
+Câu 50: Sau khi hoàn thành tự kiểm tra định kỳ, người đứng đầu cơ sở có trách nhiệm báo cáo kết quả công tác PCCC và CNCH bằng hình thức nào?
+A. Bằng văn bản (theo Mẫu số PC04) hoặc cập nhật trực tiếp trên Hệ thống Cơ sở dữ liệu PCCC
+B. Chỉ cần lưu Biên bản Mẫu PC02 tại cơ sở để xuất trình khi có đoàn kiểm tra
+C. Báo cáo trực tiếp tại cuộc họp giao ban của UBND cấp xã
+D. Gửi văn bản theo Mẫu số PC01 qua đường bưu điện
+Đáp án A.
+Câu 51: Đối với cơ sở thuộc Phụ lục II, Báo cáo kết quả thực hiện công tác PCCC và CNCH (Mẫu số PC04) phải gửi định kỳ 06 tháng một lần vào thời hạn nào?
+A. Trước ngày 01/6 và trước ngày 01/12 hằng năm
+B. Trước ngày 15/6 và trước ngày 15/12 hằng năm
+C. Trước ngày 30/6 và trước ngày 31/12 hằng năm
+D. Trước ngày 20/6 và trước ngày 20/12 hằng năm
+Đáp án B.
+Câu 52: Cơ sở thuộc Phụ lục II phải gửi Báo cáo Mẫu PC04 định kỳ 06 tháng một lần đến những cơ quan nào?
+A. Chỉ gửi đến Phòng Cảnh sát PCCC và CNCH Công an cấp tỉnh
+B. Gửi đến Phòng Cảnh sát PCCC và CNCH Công an cấp tỉnh và cơ quan chuyên môn về xây dựng trực tiếp quản lý
+C. Gửi đến Ủy ban nhân dân cấp xã trực tiếp quản lý
+D. Gửi đến Công an cấp xã và Ủy ban nhân dân cấp xã
+Đáp án B.
+Câu 53: Đối với các cơ sở còn lại thuộc Phụ lục I (không thuộc Phụ lục II), thời hạn gửi Báo cáo Mẫu PC04 định kỳ 01 năm một lần là khi nào?
+A. Trước ngày 15/11 hằng năm
+B. Trước ngày 30/11 hằng năm
+C. Trước ngày 15/12 hằng năm
+D. Trước ngày 31/12 hằng năm
+Đáp án C.
+Câu 54: Đối với các cơ sở còn lại thuộc Phụ lục I (không thuộc Phụ lục II), Báo cáo Mẫu PC04 định kỳ 01 năm một lần được gửi đến cơ quan nào?
+A. Phòng Cảnh sát PCCC và CNCH Công an cấp tỉnh
+B. Ủy ban nhân dân cấp xã trực tiếp quản lý
+C. Công an cấp xã trực tiếp quản lý
+D. Cơ quan chuyên môn về xây dựng cấp tỉnh
+Đáp án B.
+Câu 55: Nội dung báo cáo bắt buộc trong Mẫu số PC04 của cơ sở bao gồm những nội dung nào sau đây?
+A. Đánh giá trách nhiệm PCCC của người đứng đầu; kết quả tự kiểm tra định kỳ
+B. Việc bảo quản, bảo dưỡng phương tiện PCCC; việc mua bảo hiểm cháy, nổ bắt buộc (nếu thuộc diện)
+C. Các sơ hở, thiếu sót phát hiện và cam kết thời hạn khắc phục
+D. Tất cả các nội dung nêu trên
+Đáp án D.
+Câu 56: Danh mục các công trình, phương tiện giao thông thuộc diện phải thẩm định thiết kế về PCCC hiện nay được quy định tại Phụ lục nào của Nghị định số 347/2026/NĐ-CP?
+A. Phụ lục I Nghị định số 347/2026/NĐ-CP
+B. Phụ lục II Nghị định số 347/2026/NĐ-CP
+C. Phụ lục III Nghị định số 347/2026/NĐ-CP
+D. Phụ lục IV Nghị định số 347/2026/NĐ-CP
+Đáp án C.
+Câu 57: Theo Phụ lục III Nghị định số 347/2026/NĐ-CP, công trình nhà chung cư, nhà ở tập thể thuộc diện phải thẩm định thiết kế về PCCC khi có quy mô nào?
+A. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+B. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+C. Cao từ 9 tầng trở lên hoặc tổng diện tích sàn từ 5.000 m² trở lên
+D. Cao từ 10 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+Đáp án B.
+Câu 58: Nhà trẻ, trường mầm non, trường mẫu giáo (công trình độc lập hoặc tổ hợp) thuộc diện phải thẩm định thiết kế về PCCC khi đạt tiêu chí quy mô nào?
+A. Từ 50 cháu trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Từ 100 cháu trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+C. Từ 150 cháu trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+D. Từ 200 cháu trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+Đáp án C.
+Câu 59: Trường tiểu học, THCS, THPT, đại học, cao đẳng, cơ sở nghiên cứu chuyên ngành thuộc diện phải thẩm định thiết kế về PCCC khi có quy mô nào?
+A. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+B. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+C. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+D. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+Đáp án C.
+Câu 60: Công trình y tế (bệnh viện, phòng khám, trạm y tế, nhà dưỡng lão...) thuộc diện phải thẩm định thiết kế về PCCC khi có quy mô nào?
+A. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+B. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+C. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+D. Mọi bệnh viện không phụ thuộc số tầng và diện tích sàn
+Đáp án B.
+Câu 61: Sân vận động thuộc diện phải thẩm định thiết kế về PCCC khi khán đài có sức chứa từ bao nhiêu chỗ ngồi trở lên?
+A. Từ 2.000 chỗ ngồi trở lên
+B. Từ 3.000 chỗ ngồi trở lên
+C. Từ 5.000 chỗ ngồi trở lên
+D. Từ 10.000 chỗ ngồi trở lên
+Đáp án C.
+Câu 62: Nhà hát, rạp chiếu phim, rạp xiếc thuộc diện phải thẩm định thiết kế về PCCC khi có sức chứa từ bao nhiêu chỗ ngồi trở lên?
+A. Từ 100 chỗ ngồi trở lên
+B. Từ 200 chỗ ngồi trở lên
+C. Từ 300 chỗ ngồi trở lên
+D. Từ 500 chỗ ngồi trở lên
+Đáp án C.
+Câu 63: Trung tâm hội nghị, nhà văn hóa, bảo tàng, thư viện, nhà triển lãm thuộc diện phải thẩm định thiết kế về PCCC khi có quy mô nào?
+A. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+B. Cao từ 4 tầng trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+C. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+D. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+Đáp án C.
+Câu 64: Công trình vui chơi, giải trí, vũ trường, karaoke thuộc diện phải thẩm định thiết kế về PCCC khi có quy mô nào?
+A. Cao từ 2 tầng trở lên hoặc tổng diện tích sàn từ 300 m² trở lên
+B. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+C. Cao từ 4 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+D. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+Đáp án C.
+Câu 65: Trung tâm thương mại, siêu thị, chợ, cửa hàng kinh doanh hàng hóa dễ cháy thuộc diện phải thẩm định thiết kế về PCCC khi có tổng diện tích sàn từ bao nhiêu?
+A. Từ 500 m² trở lên
+B. Từ 1.000 m² trở lên
+C. Từ 2.000 m² trở lên
+D. Từ 3.000 m² trở lên
+Đáp án C.
+Câu 66: Nhà hàng, cửa hàng ăn uống thuộc diện phải thẩm định thiết kế về PCCC khi có tổng diện tích sàn từ bao nhiêu mét vuông trở lên?
+A. Từ 1.000 m² trở lên
+B. Từ 2.000 m² trở lên
+C. Từ 3.000 m² trở lên
+D. Từ 5.000 m² trở lên
+Đáp án C.
+Câu 67: Khách sạn, nhà khách, nhà nghỉ; bưu điện, bưu cục; tòa nhà trụ sở, nhà làm việc thuộc diện phải thẩm định thiết kế về PCCC khi có quy mô nào?
+A. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+B. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+C. Cao từ 7 tầng trở lên và tổng diện tích sàn từ 3.000 m² trở lên
+D. Cao từ 9 tầng trở lên hoặc tổng diện tích sàn từ 5.000 m² trở lên
+Đáp án B.
+Câu 68: Loại công trình nào sau đây được loại trừ khỏi Mục 8 (Công trình đa năng, công trình hỗn hợp thuộc diện thẩm định thiết kế về PCCC)?
+A. Trung tâm thương mại kết hợp văn phòng cho thuê
+B. Chung cư kết hợp dịch vụ thương mại
+C. Công trình nhà ở riêng lẻ có kết hợp sản xuất, kinh doanh
+D. Khách sạn kết hợp hội nghị, tiệc cưới
+Đáp án C.
+Câu 69: Cửa hàng xăng dầu, trạm cấp xăng dầu nội bộ thuộc diện phải thẩm định thiết kế về PCCC khi có quy mô từ bao nhiêu cột bơm trở lên?
+A. Từ 01 cột bơm trở lên
+B. Từ 02 cột bơm trở lên
+C. Từ 03 cột bơm trở lên
+D. Từ 04 cột bơm trở lên
+Đáp án A.
+Câu 70: Công trình sản xuất công nghiệp có nhà phục vụ sản xuất thuộc hạng nguy hiểm cháy nổ A, B thuộc diện phải thẩm định thiết kế về PCCC khi đạt ngưỡng quy mô nào?
+A. Tổng diện tích sàn từ 1.000 m² trở lên hoặc khối tích từ 7.000 m³ trở lên
+B. Tổng diện tích sàn từ 2.000 m² trở lên hoặc khối tích từ 15.000 m³ trở lên
+C. Tổng diện tích sàn từ 10.000 m² trở lên hoặc khối tích từ 30.000 m³ trở lên
+D. Không phụ thuộc vào diện tích sàn và khối tích
+Đáp án A.
+Câu 71: Công trình sản xuất công nghiệp có nhà phục vụ sản xuất thuộc hạng nguy hiểm cháy C và nhà kho chứa hàng hóa hạng A, B, C thuộc diện phải thẩm định thiết kế về PCCC khi đạt ngưỡng nào?
+A. Tổng diện tích sàn từ 1.000 m² trở lên hoặc khối tích từ 7.000 m³ trở lên
+B. Tổng diện tích sàn từ 2.000 m² trở lên hoặc khối tích từ 15.000 m³ trở lên
+C. Tổng diện tích sàn từ 5.000 m² trở lên hoặc khối tích từ 20.000 m³ trở lên
+D. Tổng diện tích sàn từ 10.000 m² trở lên hoặc khối tích từ 30.000 m³ trở lên
+Đáp án B.
+Câu 72: Công trình sản xuất công nghiệp có nhà phục vụ sản xuất thuộc hạng nguy hiểm cháy D, E thuộc diện phải thẩm định thiết kế về PCCC khi đạt ngưỡng quy mô nào?
+A. Tổng diện tích sàn từ 2.000 m² trở lên hoặc khối tích từ 15.000 m³ trở lên
+B. Tổng diện tích sàn từ 5.000 m² trở lên hoặc khối tích từ 20.000 m³ trở lên
+C. Tổng diện tích sàn từ 10.000 m² trở lên hoặc khối tích từ 30.000 m³ trở lên
+D. Tổng diện tích sàn từ 1.000 m² trở lên hoặc khối tích từ 5.000 m³ trở lên
+Đáp án C.
+Câu 73: Nhà để xe ô tô, xe máy, nhà trưng bày ô tô, xe máy dạng kín thuộc diện phải thẩm định thiết kế về PCCC khi có tổng diện tích sàn từ bao nhiêu?
+A. Từ 500 m² trở lên
+B. Từ 1.000 m² trở lên
+C. Từ 2.000 m² trở lên
+D. Từ 3.000 m² trở lên
+Đáp án C.
+Câu 74: Hầm đường ô tô, hầm đường sắt, hầm tàu điện ngầm thuộc diện phải thẩm định thiết kế về PCCC khi có chiều dài từ bao nhiêu mét trở lên?
+A. Từ 500 m trở lên
+B. Từ 1.000 m trở lên
+C. Từ 1.500 m trở lên
+D. Từ 2.000 m trở lên
+Đáp án B.
+Câu 75: Phương tiện đường thủy nội địa được sản xuất, lắp ráp, đóng mới, hoán cải để vận tải hành khách hoặc hàng nguy hiểm cháy nổ thuộc diện thẩm định thiết kế về PCCC khi đạt tiêu chí nào?
+A. Sức chở từ 50 người trở lên; hoặc từ 500 GT trở lên; hoặc tổng công suất máy chính từ 300 sức ngựa trở lên
+B. Sức chở từ 30 người trở lên; hoặc từ 300 GT trở lên; hoặc tổng công suất máy chính từ 200 sức ngựa trở lên
+C. Sức chở từ 100 người trở lên; hoặc từ 1.000 GT trở lên; hoặc tổng công suất máy chính từ 500 sức ngựa trở lên
+D. Chỉ áp dụng cho phương tiện từ 1.000 GT trở lên
+Đáp án A.
+Câu 76: Khi cải tạo công trình thuộc Phụ lục III Nghị định số 347/2026/NĐ-CP, trường hợp nào sau đây thuộc diện thẩm định thiết kế về PCCC của Cơ quan chuyên môn về xây dựng?
+A. Thay đổi vị trí, diện tích xây dựng của công trình làm giảm khoảng cách an toàn PCCC
+B. Giảm kích thước đường, bãi đỗ xe chữa cháy làm ảnh hưởng khả năng tiếp cận của xe chữa cháy
+C. Giảm bậc chịu lửa của nhà, công trình hoặc khoang cháy; tăng số tầng hoặc tăng diện tích xây dựng làm thay đổi giải pháp phân chia khoang cháy
+D. Tất cả các trường hợp nêu trên
+Đáp án D.
+Câu 77: Trường hợp cải tạo công trình nào sau đây thuộc diện thẩm định thiết kế về PCCC của Cơ quan chuyên môn về xây dựng?
+A. Thay đổi loại, vị trí thang bộ thoát nạn; giảm số lượng lối thoát nạn của tầng, khoang cháy hoặc công trình
+B. Thay đổi phân khu các chức năng sử dụng chính bên trong công trình (như chuyển đổi sang karaoke, vũ trường, kho hàng...)
+C. Trang bị bổ sung hoặc thay đổi phương án hệ thống hút khói, hệ thống cấp khí bù chống khói
+D. Tất cả các trường hợp nêu trên
+Đáp án D.
+Câu 78: Khi cải tạo, thay đổi hệ thống kỹ thuật PCCC của công trình thuộc Phụ lục III, trường hợp nào sau đây thuộc diện thẩm định thiết kế về PCCC của Cơ quan Công an?
+A. Thay đổi nguyên lý báo cháy (chuyển từ báo cháy nhiệt sang báo cháy khói/lửa)
+B. Thay đổi nguyên lý chữa cháy hoặc chất chữa cháy (từ chữa cháy nước sang khí, bọt, bột...); thay đổi thông số Q, H của máy bơm chữa cháy
+C. Thay thế hệ thống báo cháy loại thường sang báo cháy địa chỉ hoặc ngược lại; lắp đặt bổ sung hệ thống PCCC mới độc lập hoặc cho khu vực mở rộng
+D. Tất cả các trường hợp nêu trên
+Đáp án D.
+Câu 79: Trường hợp cải tạo, sửa chữa nào sau đây KHÔNG thuộc diện phải trình cơ quan chuyên môn về xây dựng hoặc cơ quan Công an thẩm định thiết kế về PCCC?
+A. Thay thế đầu báo cháy, đầu phun sprinkler bị sự cố bằng thiết bị tương đương cùng chủng loại, cùng thông số kỹ thuật
+B. Cải tạo nội thất không làm ảnh hưởng đến đường, lối thoát nạn, không thay đổi phân khu chức năng chính, không giảm khoảng cách PCCC và phạm vi bảo vệ của hệ thống PCCC hiện hữu
+C. Cả A và B đều đúng
+D. Chuyển đổi công năng phòng làm việc sang kinh doanh dịch vụ karaoke
+Đáp án C.
+Câu 80: Đối với các trường hợp cải tạo, sửa chữa không thuộc diện cơ quan quản lý nhà nước thẩm định thiết kế PCCC, chủ đầu tư/người đứng đầu cơ sở phải thực hiện trách nhiệm gì?
+A. Tự lập hồ sơ thiết kế điều chỉnh, tự tổ chức thẩm định nội bộ và chịu trách nhiệm hoàn toàn về bảo đảm điều kiện an toàn PCCC trước khi thi công và đưa vào hoạt động
+B. Được miễn hoàn toàn việc lập hồ sơ thiết kế điều chỉnh
+C. Phải nộp hồ sơ cho UBND cấp xã phê duyệt trước khi thi công
+D. Chỉ cần thông báo cho đơn vị bảo trì hệ thống PCCC
+Đáp án A.
+Câu 81: Nhà ở riêng lẻ kết hợp kinh doanh dịch vụ (có phần diện tích để kinh doanh dưới 30% tổng diện tích sàn của nhà) phải trang bị hệ thống báo cháy tự động khi có quy mô nào?
+A. Cao từ 3 tầng trở lên
+B. Cao từ 5 tầng trở lên
+C. Cao từ 7 tầng trở lên (cho phép trang bị thiết bị báo cháy độc lập)
+D. Chiều cao PCCC từ 30 m trở lên
+Đáp án C.
+Câu 82: Nhà ở riêng lẻ kết hợp kinh doanh dịch vụ (có phần diện tích để kinh doanh dưới 30% tổng diện tích sàn của nhà) phải trang bị hệ thống chữa cháy tự động khi có quy mô nào?
+A. Cao từ 7 tầng trở lên
+B. Chiều cao PCCC từ 25 m trở lên
+C. Chiều cao PCCC từ 30 m trở lên
+D. Tổng diện tích sàn từ 1.500 m² trở lên
+Đáp án C.
+Câu 83: Nhà ở riêng lẻ kết hợp sản xuất, kinh doanh hàng hóa dễ cháy (có phần diện tích sản xuất, kinh doanh dưới 30% tổng diện tích sàn của nhà) phải trang bị hệ thống báo cháy tự động khi đạt điều kiện nào?
+A. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 700 m² trở lên
+C. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+D. Không phụ thuộc vào số tầng và diện tích sàn
+Đáp án A.
+Câu 84: Đối với nhà ở riêng lẻ kết hợp sản xuất, kinh doanh hàng hóa dễ cháy (diện tích SXKD dưới 30% diện tích sàn), khi nào được phép trang bị thiết bị báo cháy độc lập thay cho hệ thống báo cháy tự động?
+A. Khi chiều cao thấp hơn 3 tầng và tổng diện tích sàn nhỏ hơn 300 m²
+B. Khi chiều cao thấp hơn 5 tầng và tổng diện tích sàn nhỏ hơn 500 m²
+C. Khi chiều cao thấp hơn 7 tầng và tổng diện tích sàn nhỏ hơn 1.000 m²
+D. Mọi trường hợp đều được phép lắp thiết bị báo cháy độc lập
+Đáp án B.
+Câu 85: Nhà ở riêng lẻ kết hợp kinh doanh dịch vụ hoặc sản xuất, kinh doanh hàng hóa dễ cháy có phần diện tích SXKD từ 30% đến 70% tổng diện tích sàn phải trang bị hệ thống chữa cháy tự động khi nào?
+A. Chiều cao PCCC từ 30 m trở lên
+B. Chiều cao PCCC từ 25 m trở lên hoặc tổng diện tích sàn từ 5.000 m² trở lên
+C. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+D. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+Đáp án B.
+Câu 86: Nhà ở riêng lẻ kết hợp kinh doanh dịch vụ hoặc sản xuất, kinh doanh hàng hóa dễ cháy có phần diện tích SXKD trên 70% tổng diện tích sàn thì áp dụng quy định trang bị hệ thống PCCC như thế nào?
+A. Áp dụng như nhà ở riêng lẻ kết hợp SXKD dưới 30% diện tích sàn
+B. Áp dụng theo công năng sản xuất, kinh doanh
+C. Chỉ cần trang bị bình chữa cháy xách tay và thiết bị báo cháy độc lập
+D. Áp dụng như nhà chung cư
+Đáp án B.
+Câu 87: Chung cư, nhà ở tập thể, ký túc xá thuộc cơ sở giáo dục phải trang bị hệ thống báo cháy tự động khi đạt quy mô nào?
+A. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 700 m² trở lên
+C. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+D. Chiều cao PCCC từ 30 m trở lên
+Đáp án B.
+Câu 88: Chung cư, nhà ở tập thể, ký túc xá thuộc cơ sở giáo dục phải trang bị hệ thống chữa cháy tự động và hệ thống chữa cháy vách tường khi đạt điều kiện nào?
+A. Chữa cháy tự động: Chiều cao PCCC từ 30 m trở lên; Chữa cháy vách tường: Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+B. Chữa cháy tự động: Chiều cao PCCC từ 25 m trở lên; Chữa cháy vách tường: Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+C. Chữa cháy tự động: Cao từ 5 tầng trở lên; Chữa cháy vách tường: Cao từ 3 tầng trở lên
+D. Cả hai hệ thống đều áp dụng cho nhà cao từ 7 tầng trở lên
+Đáp án A.
+Câu 89: Chung cư, nhà ở tập thể, ký túc xá thuộc cơ sở giáo dục bắt buộc phải trang bị hệ thống loa thông báo và hướng dẫn thoát nạn khi có quy mô nào?
+A. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+B. Chiều cao PCCC từ 25 m trở lên
+C. Cao trên 10 tầng hoặc có từ 2 tầng hầm trở lên
+D. Không phụ thuộc vào quy mô
+Đáp án C.
+Câu 90: Nhà trẻ, trường mẫu giáo, trường mầm non phải trang bị hệ thống báo cháy tự động khi đạt điều kiện quy mô nào?
+A. Có từ 50 cháu trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Có từ 100 cháu trở lên hoặc tổng diện tích sàn từ 300 m² trở lên
+C. Có từ 150 cháu trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+D. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+Đáp án B.
+Câu 91: Nhà trẻ, trường mẫu giáo, trường mầm non bắt buộc phải trang bị hệ thống chữa cháy tự động khi đạt điều kiện nào?
+A. Chiều cao PCCC từ 25 m trở lên
+B. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+C. Cao từ 4 tầng trở lên (không tính tầng kỹ thuật trên cùng) và tổng diện tích sàn từ 5.000 m² trở lên
+D. Có từ 150 cháu trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+Đáp án C.
+Câu 92: Nhà trẻ, trường mẫu giáo, trường mầm non phải trang bị hệ thống chữa cháy vách tường khi đạt điều kiện nào sau đây?
+A. Từ 100 cháu trở lên hoặc cao từ 03 tầng trở lên hoặc tổng diện tích sàn từ 1.000 m² trở lên
+B. Từ 50 cháu trở lên hoặc cao từ 02 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+C. Từ 150 cháu trở lên hoặc cao từ 04 tầng trở lên hoặc tổng diện tích sàn từ 2.000 m² trở lên
+D. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+Đáp án A.
+Câu 93: Trường tiểu học, THCS, THPT, đại học, cao đẳng, cơ sở bảo trợ xã hội phải trang bị hệ thống báo cháy tự động khi có quy mô nào?
+A. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 600 m² trở lên
+B. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+C. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+D. Chiều cao PCCC từ 25 m trở lên
+Đáp án C.
+Câu 94: Trường tiểu học, THCS, THPT, đại học, cao đẳng, cơ sở bảo trợ xã hội phải trang bị hệ thống chữa cháy tự động và hệ thống chữa cháy vách tường theo điều kiện nào?
+A. Chữa cháy tự động: Chiều cao PCCC từ 25 m trở lên; Chữa cháy vách tường: Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 600 m² trở lên
+B. Chữa cháy tự động: Chiều cao PCCC từ 30 m trở lên; Chữa cháy vách tường: Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+C. Chữa cháy tự động: Cao từ 5 tầng trở lên; Chữa cháy vách tường: Cao từ 3 tầng trở lên
+D. Cả hai hệ thống đều áp dụng khi cao từ 5 tầng trở lên hoặc diện tích sàn từ 1.500 m² trở lên
+Đáp án A.
+Câu 95: Nhà sử dụng với mục đích kinh doanh dịch vụ karaoke, vũ trường bố trí tại tầng hầm, tầng bán hầm hoặc bố trí từ 03 tầng trở lên trên mặt đất phải trang bị hệ thống báo cháy tự động, chữa cháy tự động, chữa cháy vách tường theo điều kiện nào?
+A. Tổng diện tích sàn từ 300 m² trở lên
+B. Tổng diện tích sàn từ 500 m² trở lên
+C. Không phụ thuộc vào diện tích
+D. Từ 50 người trên 1 tầng trở lên
+Đáp án C.
+Câu 96: Nhà sử dụng với mục đích kinh doanh dịch vụ karaoke, vũ trường bố trí ở 01 tầng hoặc 02 tầng trên mặt đất phải trang bị hệ thống chữa cháy tự động và chữa cháy vách tường khi có tổng diện tích sàn bao nhiêu?
+A. Chữa cháy tự động: từ 300 m² trở lên; Chữa cháy vách tường: từ 500 m² trở lên
+B. Chữa cháy tự động: từ 500 m² trở lên; Chữa cháy vách tường: từ 300 m² trở lên
+C. Cả hai hệ thống đều không phụ thuộc vào diện tích
+D. Cả hai hệ thống đều yêu cầu từ 1.000 m² trở lên
+Đáp án B.
+Câu 97: Nhà sử dụng với mục đích kinh doanh dịch vụ karaoke, vũ trường bắt buộc phải trang bị hệ thống loa thông báo và hướng dẫn thoát nạn khi đạt điều kiện nào?
+A. Không phụ thuộc vào quy mô
+B. Từ 50 người trên 1 tầng trở lên
+C. Cao từ 3 tầng trở lên
+D. Tổng diện tích sàn từ 500 m² trở lên
+Đáp án B.
+Câu 98: Khách sạn, nhà khách, nhà nghỉ, cơ sở nghỉ dưỡng, dịch vụ lưu trú khác phải trang bị hệ thống báo cháy tự động khi đạt quy mô nào?
+A. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 500 m² trở lên
+B. Cao từ 3 tầng trở lên hoặc tổng diện tích sàn từ 700 m² trở lên
+C. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+D. Chiều cao PCCC từ 25 m trở lên hoặc tổng diện tích sàn từ 5.000 m² trở lên
+Đáp án B.
+Câu 99: Khách sạn, nhà khách, nhà nghỉ, cơ sở nghỉ dưỡng, dịch vụ lưu trú khác phải trang bị hệ thống chữa cháy tự động khi đạt quy mô nào?
+A. Chiều cao PCCC từ 25 m trở lên hoặc tổng diện tích sàn từ 5.000 m² trở lên
+B. Chiều cao PCCC từ 30 m trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+C. Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 1.500 m² trở lên
+D. Cao từ 7 tầng trở lên hoặc tổng diện tích sàn từ 3.000 m² trở lên
+Đáp án A.
+Câu 100: Đối với khách sạn, nhà khách, nhà nghỉ, việc trang bị dụng cụ phá dỡ thô sơ và mặt nạ lọc độc/mặt nạ phòng độc cách ly được quy định như thế nào?
+A. Dụng cụ phá dỡ thô sơ: Không phụ thuộc quy mô; Mặt nạ lọc độc/cách ly: Cao từ 3 tầng trở lên
+B. Cả hai đều không phụ thuộc quy mô
+C. Cả hai đều áp dụng cho nhà cao từ 3 tầng trở lên
+D. Dụng cụ phá dỡ thô sơ: Cao từ 3 tầng trở lên; Mặt nạ lọc độc/cách ly: Cao từ 5 tầng trở lên
+Đáp án A.
+Câu 101: Khi bố trí đầu báo cháy dưới các bề mặt trung gian như kệ hàng, sàn thao tác thì chiều rộng của bề mặt trung gian từ bao nhiêu mét trở lên phải lắp đầu báo cháy phía dưới?
+A. Rộng > 1,5 m
+B. Rộng > 2,0 m
+C. Rộng > 3,0 m
+D. Rộng > 3,5 m
+Đáp án D.
+Câu 102: Khoảng trống tối thiểu xung quanh đầu báo cháy phải duy trì bán kính và độ sâu là bao nhiêu?
+A. Bán kính tối thiểu 0,1 m và độ sâu 0,6 m (với trần có đèn chiếu sáng ưu tiên đảm bảo bán kính 0,1 m)
+B. Bán kính tối thiểu 0,2 m và độ sâu 0,5 m
+C. Bán kính tối thiểu 0,3 m và độ sâu 0,4 m
+D. Bán kính tối thiểu 0,4 m và độ sâu 0,6 m
+Đáp án A.
+Câu 103: Trong các phòng ngủ, quy định hiện hành bắt buộc sử dụng loại đầu báo cháy nào?
+A. Đầu báo nhiệt gia tăng hoặc nhiệt cố định
+B. Đầu báo khói quang điện/quang học hoặc đầu báo CO
+C. Đầu báo lửa hồng ngoại
+D. Đầu báo khói kiểu tia chiếu
+Đáp án B.
+Câu 104: Tủ điện/thiết bị điện (sử dụng điện áp lớn hơn điện áp cực thấp) hoặc tủ lưu trữ có thể tích từ bao nhiêu trở lên thì phải bố trí đầu báo cháy riêng?
+A. Tủ điện có thể tích > 0,5 m³ hoặc tủ lưu trữ > 2 m³
+B. Tủ điện có thể tích > 1 m³ hoặc tủ lưu trữ > 3 m³
+C. Tủ điện có thể tích > 1,5 m³ hoặc tủ lưu trữ > 5 m³
+D. Tủ điện có thể tích > 2 m³ hoặc tủ lưu trữ > 4 m³
+Đáp án B.
+Câu 105: Khoảng cách tối thiểu từ đầu báo cháy đến mép ngoài cửa cấp không khí không được nhỏ hơn bao nhiêu mét?
+A. 0,2 m
+B. 0,3 m
+C. 0,4 m
+D. 0,5 m
+Đáp án C.
+Câu 106: Đối với đầu báo khói kiểu điểm lắp đặt trên trần phẳng cao dưới 4 m, khoảng cách từ cảm biến đến trần được quy định trong khoảng nào?
+A. Từ 0,015 m đến 0,1 m
+B. Từ 0,025 m đến 0,3 m
+C. Từ 0,08 m đến 0,30 m
+D. Từ 0,05 m đến 0,25 m
+Đáp án B.
+Câu 107: Trên trần phẳng, khoảng cách giữa các đầu báo khói kiểu điểm tối đa là bao nhiêu mét và khoảng cách từ đầu báo đến tường/vách ngăn là bao nhiêu?
+A. Giữa các đầu báo tối đa 10,2 m; đến tường/vách ngăn từ 0,5 m đến 5,1 m
+B. Giữa các đầu báo tối đa 7,2 m; đến tường/vách ngăn từ 0,3 m đến 3,6 m
+C. Giữa các đầu báo tối đa 14,4 m; đến tường/vách ngăn tối đa 7,2 m
+D. Giữa các đầu báo tối đa 8,0 m; đến tường/vách ngăn từ 0,4 m đến 4,0 m
+Đáp án A.
+Câu 108: Đối với đầu báo nhiệt kiểu điểm trên trần phẳng, khoảng cách cảm biến cách trần, khoảng cách tối đa giữa các đầu báo và khoảng cách đến tường/vách ngăn là bao nhiêu?
+A. Cách trần 0,025 m - 0,3 m; giữa các đầu báo tối đa 10,2 m; đến tường 0,5 m - 5,1 m
+B. Cách trần 0,015 m - 0,1 m; giữa các đầu báo tối đa 7,2 m; đến tường 0,3 m - 3,6 m
+C. Cách trần 0,015 m - 0,15 m; giữa các đầu báo tối đa 6,0 m; đến tường 0,3 m - 3,0 m
+D. Cách trần 0,02 m - 0,2 m; giữa các đầu báo tối đa 9,0 m; đến tường 0,5 m - 4,5 m
+Đáp án B.
+Câu 109: Đối với đầu báo khói kiểu tia chiếu, khoảng cách giữa các tia chiếu và khoảng cách từ tia chiếu đến tường/vách ngăn được quy định tối đa là bao nhiêu?
+A. Giữa các tia chiếu không vượt quá 10,2 m; đến tường/vách ngăn tối đa 5,1 m
+B. Giữa các tia chiếu không vượt quá 14,4 m; đến tường/vách ngăn tối đa 7,2 m
+C. Giữa các tia chiếu không vượt quá 12,0 m; đến tường/vách ngăn tối đa 6,0 m
+D. Giữa các tia chiếu không vượt quá 15,0 m; đến tường/vách ngăn tối đa 7,5 m
+Đáp án B.
+Câu 110: Hộp nút ấn báo cháy được bố trí ở chiều cao bao nhiêu tính từ mặt sàn và khoảng cách di chuyển giữa các hộp nút ấn không vượt quá bao nhiêu mét?
+A. Chiều cao 1,25 m ± 0,15 m; khoảng cách di chuyển không quá 30 m
+B. Chiều cao 1,4 m ± 0,2 m; khoảng cách di chuyển không quá 45 m
+C. Chiều cao 1,5 m ± 0,1 m; khoảng cách di chuyển không quá 50 m
+D. Chiều cao 1,4 m ± 0,1 m; khoảng cách di chuyển không quá 40 m
+Đáp án B.
+Câu 111: Quy định về hướng lắp đặt đầu phun Sprinkler đối với hệ thống đường ống ướt và hệ thống đường ống khô khác nhau như thế nào?
+A. Đường ống ướt lắp hướng lên, hướng xuống hoặc nằm ngang; đường ống khô chỉ được lắp hướng lên hoặc nằm ngang
+B. Đường ống ướt chỉ lắp hướng xuống; đường ống khô lắp hướng lên hoặc hướng xuống
+C. Cả hai loại đường ống đều lắp được theo cả 3 hướng
+D. Đường ống khô chỉ được lắp nằm ngang
+Đáp án A.
+Câu 112: Khoảng cách từ tâm phần tử nhạy cảm nhiệt của đầu phun Sprinkler đến trần (mái) đối với đầu phun đứng/quay xuống thông thường và đầu phun ngang được quy định như thế nào?
+A. Đầu phun thường từ 0,08 m đến 0,30 m (đặc biệt đến 0,40 m); đầu phun ngang từ 0,07 m đến 0,15 m
+B. Đầu phun thường từ 0,025 m đến 0,30 m; đầu phun ngang từ 0,05 m đến 0,10 m
+C. Đầu phun thường từ 0,10 m đến 0,40 m; đầu phun ngang từ 0,10 m đến 0,20 m
+D. Đầu phun thường từ 0,05 m đến 0,25 m; đầu phun ngang từ 0,05 m đến 0,15 m
+Đáp án A.
+Câu 113: Phải lắp đặt bổ sung đầu phun Sprinkler dưới các sàn thao tác, thiết bị hoặc đường ống kỹ thuật khi chúng có kích thước và độ cao như thế nào?
+A. Chiều rộng/đường kính > 0,75 m nằm ở độ cao ≥ 0,7 m so với mặt sàn
+B. Chiều rộng/đường kính > 0,50 m nằm ở độ cao ≥ 0,5 m so với mặt sàn
+C. Chiều rộng/đường kính > 1,00 m nằm ở độ cao ≥ 0,8 m so với mặt sàn
+D. Chiều rộng/đường kính > 1,20 m nằm ở độ cao ≥ 1,0 m so với mặt sàn
+Đáp án A.
+Câu 114: Khoảng cách tối đa và khoảng cách tối thiểu (theo phương ngang) giữa các đầu phun Sprinkler được quy định như thế nào?
+A. Tối đa 4 m (nhóm 1, 2, 3, 4.1) hoặc 3 m (nhóm 4.2, 5, 6, 7); tối thiểu không nhỏ hơn 1,5 m
+B. Tối đa 4,5 m (nhóm 1, 2, 3) hoặc 3,5 m (nhóm 4, 5, 6, 7); tối thiểu không nhỏ hơn 1,2 m
+C. Tối đa 3,6 m cho mọi nhóm nguy cơ cháy; tối thiểu không nhỏ hơn 1,5 m
+D. Tối đa 4 m cho mọi nhóm nguy cơ cháy; tối thiểu không nhỏ hơn 2,0 m
+Đáp án A.
+Câu 115: Khoảng cách từ đầu phun Sprinkler đến tường/vách ngăn cấp K0, K1 và tường/vách ngăn cấp K2, K3 được quy định tối đa là bao nhiêu?
+A. Tường K0, K1 không quá 1/2 khoảng cách tối đa giữa các đầu phun (≤ 2 m hoặc ≤ 1,5 m); tường K2, K3 không quá 1,2 m
+B. Tường K0, K1 không quá 2,5 m; tường K2, K3 không quá 1,5 m
+C. Tường K0, K1 không quá 1,5 m; tường K2, K3 không quá 1,0 m
+D. Mọi loại tường đều không quá 2,0 m
+Đáp án A.
+Câu 116: Quy định về chiều cao lắp đặt bình chữa cháy xách tay (tính từ mặt sàn đến đỉnh bình) và khoảng cách từ đáy bình treo đến mặt sàn như thế nào?
+A. Bình nặng ≤ 18 kg đỉnh cao ≤ 1,5 m; bình nặng > 18 kg đỉnh cao ≤ 1,0 m; đáy bình treo cách sàn tối thiểu 3 cm
+B. Bình nặng ≤ 20 kg đỉnh cao ≤ 1,5 m; bình nặng > 20 kg đỉnh cao ≤ 1,2 m; đáy bình treo cách sàn tối thiểu 5 cm
+C. Mọi loại bình đỉnh cao ≤ 1,5 m; đáy bình treo cách sàn tối thiểu 10 cm
+D. Bình nặng ≤ 18 kg đỉnh cao ≤ 1,25 m; bình nặng > 18 kg đỉnh cao ≤ 0,8 m; đáy bình treo cách sàn tối thiểu 3 cm
+Đáp án A.
+Câu 117: Khoảng cách di chuyển lớn nhất đến bình chữa cháy xách tay (bán kính bảo vệ) đối với đám cháy lớp A (nguy hiểm thấp/trung bình và nguy hiểm cao), đám cháy lớp B và đám cháy lớp D là bao nhiêu?
+A. Lớp A (thấp/TB): 20 m; Lớp A (cao): 15 m; Lớp B: 15 m; Lớp D: 20 m
+B. Lớp A (thấp/TB): 25 m; Lớp A (cao): 20 m; Lớp B: 15 m; Lớp D: 25 m
+C. Lớp A (thấp/TB): 20 m; Lớp A (cao): 15 m; Lớp B: 10 m; Lớp D: 15 m
+D. Tất cả các đám cháy lớp A, B, D đều có bán kính bảo vệ tối đa 15 m
+Đáp án A.
+Câu 118: Đối với công trình đang thi công, bán kính bảo vệ tối đa và định mức trang bị bình chữa cháy xách tay tối thiểu được quy định như thế nào?
+A. Bán kính bảo vệ tối đa 25 m; tối thiểu 01 bình bột ABC 4 kg cho mỗi 500 m² sàn
+B. Bán kính bảo vệ tối đa 20 m; tối thiểu 01 bình bột ABC 4 kg cho mỗi 300 m² sàn
+C. Bán kính bảo vệ tối đa 30 m; tối thiểu 01 bình bột ABC 8 kg cho mỗi 500 m² sàn
+D. Bán kính bảo vệ tối đa 15 m; tối thiểu 02 bình bột ABC 4 kg cho mỗi 500 m² sàn
+Đáp án A.
+Câu 119: Tâm họng nước chữa cháy trong nhà được lắp đặt ở chiều cao bao nhiêu so với mặt sàn và áp suất làm việc khi kết hợp với hệ thống Sprinkler không được vượt quá bao nhiêu?
+A. Chiều cao 1,25 m ± 0,15 m; áp suất không vượt quá 0,4 MPa
+B. Chiều cao 1,40 m ± 0,20 m; áp suất không vượt quá 0,6 MPa
+C. Chiều cao 1,10 m ± 0,10 m; áp suất không vượt quá 0,4 MPa
+D. Chiều cao 1,25 m ± 0,15 m; áp suất không vượt quá 0,8 MPa
+Đáp án A.
+Câu 120: Những nhà, công trình nào bắt buộc phải trang bị hệ thống đường ống khô họng chờ DN65 lắp van khóa thường đóng tại sảnh thang máy chữa cháy hoặc khoang đệm thang bộ không nhiễm khói?
+A. Nhà có chiều cao PCCC > 28 m (> 50 m đối với chung cư) hoặc hầm sâu > 9 m
+B. Nhà có chiều cao PCCC > 25 m (> 30 m đối với chung cư) hoặc hầm sâu > 6 m
+C. Nhà có chiều cao PCCC > 50 m (> 75 m đối với chung cư) hoặc hầm sâu > 12 m
+D. Tất cả nhà cao từ 7 tầng trở lên
+Đáp án A.
+Câu 121: Bán kính bảo vệ của họng nước chữa cháy trong nhà được xác định bằng công thức nào?
+A. Chiều dài cuộn vòi (15 m – 20 m) cộng với chiều dài tia nước đặc
+B. Chiều dài cuộn vòi (20 m – 30 m) nhân với hệ số 0,8
+C. Chiều dài cuộn vòi (15 m – 20 m) trừ đi chiều dài tia nước đặc
+D. Cố định bằng 25 m cho mọi công trình
+Đáp án A.
+Câu 122: Đèn chiếu sáng sự cố và đèn chỉ dẫn thoát nạn phải bảo đảm nguồn điện dự phòng cấp năng lượng chiếu sáng ổn định tối thiểu bao nhiêu phút khi xảy ra sự cố cháy?
+A. Tối thiểu 60 phút (1 giờ)
+B. Tối thiểu 90 phút (1,5 giờ)
+C. Tối thiểu 120 phút (2 giờ)
+D. Tối thiểu 180 phút (3 giờ)
+Đáp án C.
+Câu 123: Độ rọi tối thiểu của đèn chiếu sáng sự cố trên sàn dải trung tâm đường thoát nạn, tổng thể đường thoát nạn và chiếu sáng chống hoảng loạn trong gian phòng là bao nhiêu?
+A. Dải trung tâm đường thoát nạn ≥ 0,5 lux; tổng thể đường thoát nạn ≥ 1 lux; gian phòng ≥ 0,5 lux
+B. Dải trung tâm đường thoát nạn ≥ 1 lux; tổng thể đường thoát nạn ≥ 2 lux; gian phòng ≥ 1 lux
+C. Dải trung tâm đường thoát nạn ≥ 0,2 lux; tổng thể đường thoát nạn ≥ 0,5 lux; gian phòng ≥ 0,2 lux
+D. Tất cả các khu vực đều phải đạt ≥ 2 lux
+Đáp án A.
+Câu 124: Để chống gây lóa, cường độ chiếu sáng tối đa của đèn chiếu sáng sự cố lắp đặt ở chiều cao H < 2,5 m và chiều cao H ≥ 4,5 m được giới hạn ở mức bao nhiêu?
+A. H < 2,5 m: ≤ 500 cd; H ≥ 4,5 m: ≤ 5.000 cd
+B. H < 2,5 m: ≤ 900 cd; H ≥ 4,5 m: ≤ 3.500 cd
+C. H < 2,5 m: ≤ 300 cd; H ≥ 4,5 m: ≤ 2.500 cd
+D. H < 2,5 m: ≤ 1.600 cd; H ≥ 4,5 m: ≤ 5.000 cd
+Đáp án A.
+Câu 125: Chiều cao lắp đặt biển báo chỉ dẫn thoát nạn tầm cao và biển báo tầm thấp so với mặt sàn được quy định như thế nào?
+A. Tầm cao từ 2 m đến 2,7 m; tầm thấp cách sàn từ 0,15 m đến 0,2 m
+B. Tầm cao từ 2,2 m đến 3,0 m; tầm thấp cách sàn từ 0,2 m đến 0,4 m
+C. Tầm cao từ 1,8 m đến 2,5 m; tầm thấp cách sàn từ 0,1 m đến 0,15 m
+D. Tầm cao từ 2,5 m đến 3,2 m; tầm thấp cách sàn từ 0,3 m đến 0,5 m
+Đáp án A.
+Câu 126: Khoảng cách tối đa giữa các biển báo an toàn chỉ dẫn thoát nạn dọc theo đường thoát nạn là bao nhiêu mét?
+A. Không lớn hơn 15 m
+B. Không lớn hơn 20 m
+C. Không lớn hơn 25 m
+D. Không lớn hơn 30 m
+Đáp án C.
+Câu 127: Độ chói tối thiểu trên bề mặt đèn chỉ dẫn thoát nạn/biển báo an toàn ở chế độ nguồn dự phòng (trường hợp thông thường và trường hợp môi trường có nguy cơ ảnh hưởng bởi khói) và tỉ số đồng đều độ chói là bao nhiêu?
+A. Thông thường ≥ 2 cd/m²; có nguy cơ ảnh hưởng khói ≥ 10 cd/m²; tỉ số đồng đều độ chói không nhỏ hơn 1:5
+B. Thông thường ≥ 5 cd/m²; có nguy cơ ảnh hưởng khói ≥ 15 cd/m²; tỉ số đồng đều độ chói không nhỏ hơn 1:3
+C. Thông thường ≥ 1 cd/m²; có nguy cơ ảnh hưởng khói ≥ 5 cd/m²; tỉ số đồng đều độ chói không nhỏ hơn 1:10
+D. Thông thường ≥ 10 cd/m²; có nguy cơ ảnh hưởng khói ≥ 20 cd/m²; tỉ số đồng đều độ chói không nhỏ hơn 1:5
+Đáp án A.
+Câu 128: Theo Nghị định số 105/2025/NĐ-CP, đối tượng cơ sở nào có trách nhiệm khai báo, cập nhật dữ liệu của cơ sở vào phần mềm của Hệ thống Cơ sở dữ liệu quốc gia về PCCC?
+A. Chỉ các cơ sở thuộc diện quản lý của PC07
+B. Tất cả các cơ sở quy định tại Phụ lục I kèm theo Nghị định số 105/2025/NĐ-CP
+C. Chỉ các cơ sở có nguy hiểm về cháy, nổ thuộc Phụ lục II
+D. Chỉ các cơ sở thuộc diện phải thẩm định thiết kế về PCCC
+Đáp án B.
+Câu 129: Ai là người có trách nhiệm trang bị, duy trì hoạt động và tự chi trả chi phí duy trì hoạt động của thiết bị truyền tin báo cháy kết nối với Hệ thống CSDL tại cơ sở thuộc Phụ lục I?
+A. Người đứng đầu cơ sở thuộc Phụ lục I
+B. Phòng Cảnh sát PCCC và CNCH Công an cấp tỉnh
+C. Ủy ban nhân dân cấp xã
+D. Đơn vị cung cấp dịch vụ viễn thông
+Đáp án A.
+Câu 130: Đối với nhà ở tại thành phố trực thuộc trung ương thuộc khu vực không bảo đảm hạ tầng giao thông hoặc nguồn nước chữa cháy (theo danh mục UBND thành phố công bố), trách nhiệm trang bị và duy trì thiết bị truyền tin báo cháy được phân định như thế nào?
+A. UBND thành phố trang bị và kết nối; chủ hộ gia đình có trách nhiệm duy trì hoạt động thiết bị truyền tin báo cháy
+B. Chủ hộ gia đình tự mua sắm, trang bị và kết nối
+C. Công an cấp xã trang bị và duy trì hoạt động
+D. Không bắt buộc trang bị cho nhà ở hộ gia đình
+Đáp án A.
+Câu 131: Thông tin dữ liệu bắt buộc khai báo lên Hệ thống CSDL về PCCC (theo khoản 3 Điều 24 Nghị định số 105/2025/NĐ-CP) bao gồm mấy nhóm thông tin chính?
+A. 02 nhóm (Thông tin chung và thông tin kỹ thuật)
+B. 03 nhóm (Thông tin chung, phương tiện và lực lượng)
+C. 04 nhóm (Thông tin chung; Thông tin kỹ thuật & phương tiện; Thông tin lực lượng & hạ tầng tại chỗ; Thông tin chấp hành pháp luật)
+D. 05 nhóm thông tin
+Đáp án C.
+Câu 132: Theo Điều 26 Nghị định số 105/2025/NĐ-CP, thời hạn hoàn thành việc khai báo lần đầu dữ liệu của cơ sở lên Hệ thống CSDL quốc gia về PCCC là bao lâu?
+A. Không quá 03 ngày kể từ ngày cơ sở hoàn thành việc trang bị, kết nối thiết bị truyền tin báo cháy với Hệ thống CSDL
+B. Không quá 05 ngày kể từ ngày đưa cơ sở vào hoạt động
+C. Không quá 07 ngày kể từ ngày cơ sở hoàn thành trang bị thiết bị
+D. Không quá 15 ngày kể từ ngày nghiệm thu về PCCC
+Đáp án A.
+Câu 133: Khi cơ sở có thay đổi bất kỳ thông tin nào so với dữ liệu đã khai báo trước đó trên Hệ thống CSDL quốc gia về PCCC thì thời hạn hoàn thành việc cập nhật thông tin thay đổi là bao lâu?
+A. Trong thời hạn không quá 03 ngày
+B. Trong thời hạn không quá 05 ngày
+C. Trong thời hạn không quá 07 ngày
+D. Trong thời hạn không quá 10 ngày
+Đáp án A.
+Câu 134: Trường hợp ngoại lệ nào cơ sở KHÔNG phải khai báo lại thông tin trên Hệ thống CSDL quốc gia về PCCC?
+A. Cơ sở chỉ thay đổi người đứng đầu cơ sở
+B. Các thông tin, dữ liệu đã được kết nối, chia sẻ tự động từ hệ thống CSDL của các cơ quan quản lý nhà nước chuyên ngành khác
+C. Cơ sở có diện tích sàn dưới 500 m²
+D. Cơ sở đã gửi báo cáo giấy Mẫu PC04 cho UBND cấp xã
+Đáp án B.
+Câu 135: Theo Điều 27 Nghị định số 105/2025/NĐ-CP, mốc thời gian 01/01/2026 là hạn hoàn thành nhiệm vụ nào sau đây?
+A. Người đứng đầu cơ sở thuộc Phụ lục I hoàn thành trang bị và kết nối thiết bị truyền tin báo cháy
+B. UBND các thành phố trực thuộc trung ương hoàn thành việc phân loại, lập và công bố danh sách khu vực/nhà ở không bảo đảm hạ tầng giao thông hoặc nguồn nước phục vụ chữa cháy
+C. Công an cấp xã hoàn thành kiểm tra 100% cơ sở trên địa bàn
+D. Cơ sở thuộc Phụ lục II hoàn thành mua bảo hiểm cháy, nổ bắt buộc
+Đáp án B.
+Câu 136: Theo lộ trình tại Điều 27 Nghị định số 105/2025/NĐ-CP, chậm nhất đến ngày nào người đứng đầu cơ sở thuộc Phụ lục I phải hoàn thành toàn bộ việc trang bị và kết nối thiết bị truyền tin báo cháy với Hệ thống CSDL?
+A. Ngày 01/01/2026
+B. Ngày 01/07/2026
+C. Ngày 01/01/2027
+D. Ngày 01/07/2027
+Đáp án D.
+Câu 137: Chậm nhất đến ngày nào UBND các thành phố trực thuộc trung ương phải hoàn thành việc trang bị và kết nối thiết bị truyền tin báo cháy đối với các nhà ở thuộc diện không bảo đảm hạ tầng giao thông/nguồn nước?
+A. Ngày 01/01/2026
+B. Ngày 01/07/2026
+C. Ngày 01/01/2027
+D. Ngày 01/07/2027
+Đáp án D.
+Câu 138: Tần suất bảo dưỡng định kỳ đối với bình chữa cháy (bình chữa cháy xách tay và xe đẩy chữa cháy) là bao lâu một lần?
+A. Ít nhất 3 tháng một lần
+B. Ít nhất 6 tháng một lần
+C. Ít nhất 1 năm một lần
+D. Ít nhất 2 năm một lần
+Đáp án B.
+Câu 139: Tần suất bảo dưỡng định kỳ đối với hệ thống báo cháy tự động, thiết bị báo cháy độc lập, phương tiện chiếu sáng sự cố và chỉ dẫn thoát nạn là bao lâu một lần?
+A. Ít nhất 3 tháng một lần
+B. Ít nhất 6 tháng một lần
+C. Ít nhất 1 năm một lần
+D. Ít nhất 2 năm một lần
+Đáp án C.
+Câu 140: Tần suất bảo dưỡng định kỳ đối với hệ thống loa thông báo và hướng dẫn thoát nạn, hệ thống cấp nước chữa cháy ngoài nhà, hệ thống họng nước chữa cháy trong nhà và hệ thống chữa cháy tự động là bao lâu?
+A. Ít nhất 6 tháng một lần
+B. Ít nhất 1 năm một lần
+C. Ít nhất 2 năm một lần
+D. Ít nhất 3 năm một lần
+Đáp án B.
+Câu 141: Theo đề cương ôn tập, đối tượng cơ sở nào bắt buộc phải mua bảo hiểm cháy, nổ bắt buộc (BHCNBB)?
+A. Tất cả cơ sở thuộc diện quản lý của PC07
+B. Tất cả cơ sở thuộc diện quản lý của UBND cấp xã
+C. Chỉ các cơ sở kinh doanh xăng dầu, khí đốt
+D. Chỉ các nhà chung cư cao từ 7 tầng trở lên
+Đáp án A.
+Câu 142: Nhận định nào sau đây là ĐÚNG về công tác bảo dưỡng phương tiện PCCC, CNCH tại cơ sở?
+A. Bình chữa cháy xách tay và xe đẩy chữa cháy bảo dưỡng ít nhất 1 năm một lần
+B. Hệ thống họng nước chữa cháy trong nhà bảo dưỡng ít nhất 6 tháng một lần
+C. Bình chữa cháy bảo dưỡng ít nhất 6 tháng một lần; hệ thống báo cháy, chữa cháy tự động, họng nước, đèn sự cố và loa thoát nạn bảo dưỡng ít nhất 1 năm một lần
+D. Chỉ bảo dưỡng phương tiện PCCC khi phát hiện hư hỏng
+Đáp án C.
+Câu 143: Nhóm đối tượng nào sau đây áp dụng thời gian huấn luyện nghiệp vụ PCCC, CNCH tối thiểu 08 giờ và không quá 12 giờ?
+A. Trưởng thôn, Tổ trưởng tổ dân phố, thành viên Đội dân phòng, người đứng đầu cơ sở
+B. Chủ tịch, Phó Chủ tịch UBND cấp xã, thành viên Đội PCCC và CNCH cơ sở
+C. Thành viên Đội PCCC và CNCH chuyên ngành
+D. Người đã đăng ký tham gia hoạt động PCCC, CNCH tình nguyện
+Đáp án A.
+Câu 144: Người được phân công thực hiện nhiệm vụ PCCC, CNCH tại cơ sở, người làm việc trong môi trường nguy hiểm cháy, nổ hoặc thường xuyên tiếp xúc với chất, hàng hóa nguy hiểm về cháy, nổ có thời gian huấn luyện và bồi dưỡng nghiệp vụ PCCC, CNCH là bao nhiêu?
+A. Huấn luyện tối thiểu 08 giờ và không quá 12 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+B. Huấn luyện tối thiểu 16 giờ và không quá 24 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+C. Huấn luyện tối thiểu 24 giờ và không quá 32 giờ; bồi dưỡng tối thiểu 08 giờ và không quá 12 giờ
+D. Huấn luyện tối thiểu 12 giờ và không quá 16 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 06 giờ
+Đáp án A.
+Câu 145: Người điều khiển phương tiện, người làm việc trên phương tiện giao thông quy định tại khoản 10 Điều 2 của Luật PCCC và CNCH có thời gian bồi dưỡng nghiệp vụ PCCC, CNCH là bao nhiêu giờ?
+A. Tối thiểu 02 giờ và không quá 04 giờ
+B. Tối thiểu 04 giờ và không quá 08 giờ
+C. Tối thiểu 08 giờ và không quá 12 giờ
+D. Tối thiểu 12 giờ và không quá 16 giờ
+Đáp án B.
+Câu 146: Chủ tịch, Phó Chủ tịch Ủy ban nhân dân cấp xã phải tham gia thời gian huấn luyện và bồi dưỡng nghiệp vụ PCCC, CNCH là bao nhiêu giờ?
+A. Huấn luyện tối thiểu 08 giờ và không quá 12 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+B. Huấn luyện tối thiểu 16 giờ và không quá 24 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+C. Huấn luyện tối thiểu 24 giờ và không quá 32 giờ; bồi dưỡng tối thiểu 08 giờ và không quá 12 giờ
+D. Huấn luyện tối thiểu 16 giờ và không quá 24 giờ; bồi dưỡng tối thiểu 08 giờ và không quá 12 giờ
+Đáp án B.
+Câu 147: Thành viên Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở có thời gian huấn luyện nghiệp vụ PCCC, CNCH quy định như thế nào?
+A. Tối thiểu 08 giờ và không quá 12 giờ
+B. Tối thiểu 16 giờ và không quá 24 giờ
+C. Tối thiểu 24 giờ và không quá 32 giờ
+D. Tối thiểu 32 giờ và không quá 40 giờ
+Đáp án B.
+Câu 148: Thời gian bồi dưỡng nghiệp vụ PCCC, CNCH đối với thành viên Đội PCCC và CNCH cơ sở là bao nhiêu giờ?
+A. Tối thiểu 04 giờ và không quá 08 giờ
+B. Tối thiểu 08 giờ và không quá 12 giờ
+C. Tối thiểu 12 giờ và không quá 16 giờ
+D. Tối thiểu 16 giờ và không quá 24 giờ
+Đáp án A.
+Câu 149: Người được phân công thực hiện kiểm tra về phòng cháy, chữa cháy tại cơ sở có thời gian huấn luyện và bồi dưỡng nghiệp vụ PCCC, CNCH là bao nhiêu?
+A. Huấn luyện tối thiểu 08 giờ và không quá 12 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+B. Huấn luyện tối thiểu 16 giờ và không quá 24 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+C. Huấn luyện tối thiểu 24 giờ và không quá 32 giờ; bồi dưỡng tối thiểu 08 giờ và không quá 12 giờ
+D. Huấn luyện tối thiểu 24 giờ và không quá 32 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+Đáp án C.
+Câu 150: Thành viên Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ chuyên ngành có thời gian huấn luyện nghiệp vụ PCCC, CNCH là bao nhiêu giờ?
+A. Tối thiểu 16 giờ và không quá 24 giờ
+B. Tối thiểu 24 giờ và không quá 32 giờ
+C. Tối thiểu 32 giờ và không quá 48 giờ
+D. Tối thiểu 40 giờ và không quá 60 giờ
+Đáp án B.
+Câu 151: Người đã đăng ký tham gia hoạt động phòng cháy, chữa cháy, cứu nạn, cứu hộ tình nguyện phải tham gia thời gian huấn luyện và bồi dưỡng nghiệp vụ PCCC, CNCH là bao nhiêu?
+A. Huấn luyện tối thiểu 08 giờ và không quá 12 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+B. Huấn luyện tối thiểu 16 giờ và không quá 24 giờ; bồi dưỡng tối thiểu 04 giờ và không quá 08 giờ
+C. Huấn luyện tối thiểu 24 giờ và không quá 32 giờ; bồi dưỡng tối thiểu 08 giờ và không quá 12 giờ
+D. Được miễn huấn luyện nghiệp vụ
+Đáp án C.
+Câu 152: Thời gian bồi dưỡng nghiệp vụ PCCC, CNCH đối với thành viên Đội PCCC và CNCH chuyên ngành là bao nhiêu giờ?
+A. Tối thiểu 04 giờ và không quá 08 giờ
+B. Tối thiểu 08 giờ và không quá 12 giờ
+C. Tối thiểu 12 giờ và không quá 16 giờ
+D. Tối thiểu 16 giờ và không quá 24 giờ
+Đáp án B.
+Câu 153: Ông Nguyễn Văn A vừa là người đứng đầu cơ sở, vừa là người trực tiếp được phân công thực hiện kiểm tra về PCCC tại cơ sở đó (thực hiện nhiều nhiệm vụ thuộc khoản 1 Điều 45 Luật PCCC và CNCH) thì thời gian huấn luyện nghiệp vụ của ông A được áp dụng như thế nào?
+A. Huấn luyện tối thiểu 08 giờ và không quá 12 giờ
+B. Huấn luyện tối thiểu 16 giờ và không quá 24 giờ
+C. Huấn luyện tối thiểu 24 giờ và không quá 32 giờ
+D. Phải học cộng dồn 12 giờ + 32 giờ = 44 giờ
+Đáp án C.
+Câu 154: Cá nhân thực hiện nhiều nhiệm vụ thuộc các đối tượng quy định tại khoản 1 Điều 45 Luật PCCC và CNCH có thời gian bồi dưỡng nghiệp vụ PCCC, CNCH là bao nhiêu giờ?
+A. Tối thiểu 04 giờ và không quá 08 giờ
+B. Tối thiểu 08 giờ và không quá 12 giờ
+C. Tối thiểu 12 giờ và không quá 16 giờ
+D. Tối thiểu 16 giờ và không quá 20 giờ
+Đáp án B.
+Câu 155: So sánh thời gian huấn luyện nghiệp vụ giữa thành viên Đội dân phòng, Đội PCCC cơ sở và Đội PCCC chuyên ngành, thứ tự tăng dần nào sau đây là đúng?
+A. Đội dân phòng (8-12h) < Đội PCCC cơ sở (16-24h) < Đội PCCC chuyên ngành (24-32h)
+B. Đội PCCC cơ sở (8-12h) < Đội dân phòng (16-24h) < Đội PCCC chuyên ngành (24-32h)
+C. Đội dân phòng (8-12h) < Đội PCCC chuyên ngành (16-24h) < Đội PCCC cơ sở (24-32h)
+D. Đội dân phòng và Đội PCCC cơ sở cùng (16-24h) < Đội PCCC chuyên ngành (24-32h)
+Đáp án A.
+Câu 156: Khu công nghiệp, cụm công nghiệp có tổng diện tích từ bao nhiêu hecta trở lên thì bắt buộc phải thành lập Đội PCCC và CNCH chuyên ngành?
+A. Từ 50 ha trở lên
+B. Từ 75 ha trở lên
+C. Từ 100 ha trở lên
+D. Từ 150 ha trở lên
+Đáp án B.
+Câu 157: Cơ sở chế biến khí đốt và kho dầu mỏ, sản phẩm dầu mỏ thuộc diện phải thành lập Đội PCCC và CNCH chuyên ngành khi đạt ngưỡng quy mô nào?
+A. Chế biến khí đốt công suất từ 10 triệu m³ khí/ngày trở lên; kho dầu mỏ tổng dung tích từ 100.000 m³ trở lên
+B. Chế biến khí đốt công suất từ 5 triệu m³ khí/ngày trở lên; kho dầu mỏ tổng dung tích từ 50.000 m³ trở lên
+C. Chế biến khí đốt công suất từ 20 triệu m³ khí/ngày trở lên; kho dầu mỏ tổng dung tích từ 200.000 m³ trở lên
+D. Chế biến khí đốt công suất từ 1 triệu m³ khí/ngày trở lên; kho dầu mỏ tổng dung tích từ 20.000 m³ trở lên
+Đáp án A.
+Câu 158: Nhà máy dệt thuộc diện phải thành lập Đội PCCC và CNCH chuyên ngành khi có công suất từ bao nhiêu trở lên?
+A. Từ 10 triệu m²/năm trở lên
+B. Từ 15 triệu m²/năm trở lên
+C. Từ 25 triệu m²/năm trở lên
+D. Từ 50 triệu m²/năm trở lên
+Đáp án C.
+Câu 159: Nhà máy nhiệt điện và nhà máy thủy điện thuộc diện phải thành lập Đội PCCC và CNCH chuyên ngành khi có tổng công suất từ bao nhiêu MW trở lên?
+A. Nhà máy nhiệt điện từ 600 MW trở lên; nhà máy thủy điện từ 1.000 MW trở lên
+B. Nhà máy nhiệt điện từ 300 MW trở lên; nhà máy thủy điện từ 500 MW trở lên
+C. Nhà máy nhiệt điện từ 1.000 MW trở lên; nhà máy thủy điện từ 600 MW trở lên
+D. Nhà máy nhiệt điện từ 1.200 MW trở lên; nhà máy thủy điện từ 1.500 MW trở lên
+Đáp án A.
+Câu 160: Bến cảng biển thuộc diện phải thành lập Đội PCCC và CNCH chuyên ngành khi đáp ứng điều kiện nào?
+A. Thuộc công trình cấp II trở lên và có xuất, nhập hàng hóa thông thường
+B. Thuộc công trình cấp I trở lên theo quy định của pháp luật về xây dựng và có xuất, nhập chất nổ, chất khí, lỏng, rắn dễ cháy thuộc danh mục hàng hóa nguy hiểm
+C. Thuộc công trình cấp đặc biệt
+D. Tất cả các bến cảng biển không phụ thuộc cấp công trình
+Đáp án B.
+Câu 161: Những cơ sở nào sau đây bắt buộc phải thành lập Đội PCCC và CNCH chuyên ngành không phụ thuộc vào ngưỡng công suất/diện tích?
+A. Nhà máy lọc dầu; nhà máy hóa dầu; nhà máy lọc, hóa dầu; cảng hàng không; nhà máy điện hạt nhân
+B. Tất cả các nhà máy nhiệt điện, thủy điện và nhà máy dệt
+C. Tất cả các khu công nghiệp, cụm công nghiệp và cảng biển
+D. Tất cả các kho xăng dầu và cửa hàng xăng dầu
+Đáp án A.
+Câu 162: Đội PCCC và CNCH chuyên ngành tại kho dầu mỏ và sản phẩm dầu mỏ hoạt động theo chế độ kiêm nhiệm hay chuyên trách tùy thuộc vào ngưỡng dung tích nào?
+A. Từ 100.000 m³ đến dưới 500.000 m³ hoạt động kiêm nhiệm; từ 500.000 m³ trở lên hoạt động chuyên trách
+B. Từ 100.000 m³ đến dưới 300.000 m³ hoạt động kiêm nhiệm; từ 300.000 m³ trở lên hoạt động chuyên trách
+C. Từ 100.000 m³ đến dưới 1.000.000 m³ hoạt động kiêm nhiệm; từ 1.000.000 m³ trở lên hoạt động chuyên trách
+D. Tất cả kho dầu mỏ có Đội chuyên ngành đều hoạt động theo chế độ chuyên trách
+Đáp án A.
+Câu 163: Đội PCCC và CNCH chuyên ngành tại nhà máy nhiệt điện hoạt động theo chế độ kiêm nhiệm và chế độ chuyên trách theo ngưỡng tổng công suất nào?
+A. Từ 600 MW đến dưới 1.000 MW kiêm nhiệm; từ 1.000 MW trở lên chuyên trách
+B. Từ 600 MW đến dưới 1.200 MW kiêm nhiệm; từ 1.200 MW trở lên chuyên trách
+C. Từ 500 MW đến dưới 1.500 MW kiêm nhiệm; từ 1.500 MW trở lên chuyên trách
+D. Tất cả nhà máy nhiệt điện từ 600 MW trở lên đều hoạt động chuyên trách
+Đáp án B.
+Câu 164: Đội PCCC và CNCH chuyên ngành tại cảng hàng không hoạt động theo chế độ kiêm nhiệm hay chuyên trách căn cứ vào ngưỡng công suất thiết kế nào?
+A. Dưới 5 triệu hành khách/năm kiêm nhiệm; từ 5 triệu hành khách/năm trở lên chuyên trách
+B. Dưới 10 triệu hành khách/năm kiêm nhiệm; từ 10 triệu hành khách/năm trở lên chuyên trách
+C. Dưới 15 triệu hành khách/năm kiêm nhiệm; từ 15 triệu hành khách/năm trở lên chuyên trách
+D. Tất cả cảng hàng không đều hoạt động theo chế độ chuyên trách
+Đáp án B.
+Câu 165: Đội PCCC và CNCH chuyên ngành của cơ sở nào sau đây được hoạt động theo chế độ KIÊM NHIỆM?
+A. Khu công nghiệp, cụm công nghiệp có tổng diện tích từ 75 ha trở lên
+B. Nhà máy dệt có công suất từ 25 triệu m²/năm trở lên
+C. Nhà máy thủy điện có tổng công suất từ 1.000 MW trở lên
+D. Tất cả các cơ sở nêu trên đều được hoạt động theo chế độ kiêm nhiệm
+Đáp án D.
+Câu 166: Đội PCCC và CNCH chuyên ngành của cơ sở nào sau đây bắt buộc phải hoạt động theo chế độ CHUYÊN TRÁCH?
+A. Cơ sở chế biến khí đốt công suất từ 10 triệu m³ khí/ngày trở lên
+B. Bến cảng biển công trình cấp I trở lên có xuất, nhập hàng hóa nguy hiểm cháy, nổ
+C. Nhà máy lọc dầu, nhà máy hóa dầu, nhà máy lọc, hóa dầu, nhà máy điện hạt nhân
+D. Tất cả các cơ sở nêu trên đều phải hoạt động theo chế độ chuyên trách
+Đáp án D.
+Câu 167: Đối với Đội PCCC và CNCH chuyên ngành hoạt động theo chế độ kiêm nhiệm và chế độ chuyên trách, quy định về vị trí trực của thành viên trong ca trực như thế nào?
+A. Chế độ kiêm nhiệm: Người lái xe chữa cháy trực tại nơi bố trí xe chữa cháy, thành viên khác làm nhiệm vụ tại cơ sở và cơ động ngay khi có báo động; Chế độ chuyên trách: Thành viên trực theo xe chữa cháy, tàu chữa cháy phải trực tại khu vực quy định
+B. Chế độ kiêm nhiệm: Tất cả thành viên trực tại nhà xe chữa cháy 24/24h
+C. Chế độ chuyên trách: Thành viên làm việc chuyên môn khác tại phân xưởng, khi có cháy mới tập trung
+D. Cả hai chế độ đều không yêu cầu trực tại địa điểm bố trí xe chữa cháy
+Đáp án A.
+Câu 168: Công ty A vi phạm hành vi “Trang bị, lắp đặt thiết bị thuộc hệ thống báo cháy không bảo đảm theo quy định” (có 02 tình tiết giảm nhẹ) thì bị phạt tiền là bao nhiêu?
+A. 30.000.000 đồng
+B. 40.000.000 đồng
+C. 60.000.000 đồng
+D. 80.000.000 đồng
+Đáp án C.
+Câu 169: Công ty B vi phạm hành vi “Không duy trì hoạt động của đèn, phương tiện chiếu sáng sự cố, chỉ dẫn thoát nạn đã được trang bị, lắp đặt” (có 02 tình tiết giảm nhẹ) thì bị phạt tiền là bao nhiêu?
+A. 5.000.000 đồng
+B. 10.000.000 đồng
+C. 15.000.000 đồng
+D. 20.000.000 đồng
+Đáp án B.
+Câu 170: Công ty B vi phạm hành vi “Không duy trì hoạt động của đèn, phương tiện chiếu sáng sự cố, chỉ dẫn thoát nạn đã được trang bị, lắp đặt” (có 02 tình tiết tăng nặng) thì bị phạt tiền là bao nhiêu?
+A. 5.000.000 đồng
+B. 10.000.000 đồng
+C. 15.000.000 đồng
+D. 20.000.000 đồng
+Đáp án D.
+Câu 171: Công ty A vi phạm hành vi “Trang bị, lắp đặt thiết bị thuộc hệ thống báo cháy không bảo đảm theo quy định” (có 02 tình tiết tăng nặng) thì bị phạt tiền là bao nhiêu?
+A. 50.000.000 đồng
+B. 60.000.000 đồng
+C. 70.000.000 đồng
+D. 80.000.000 đồng
+Đáp án D.
+Câu 172: Hành vi vi phạm “Không duy trì hoạt động của hệ thống báo cháy đã được trang bị, lắp đặt” quy định tại điểm a khoản 6 Điều 21 Nghị định số 106/2025/NĐ-CP áp dụng biện pháp khắc phục hậu quả nào sau đây?
+A. Buộc khắc phục lại tình trạng ban đầu
+B. Buộc duy trì thiết bị thuộc hệ thống báo cháy
+C. Buộc duy trì hệ thống báo cháy
+D. Buộc duy trì hệ thống báo cháy và hệ thống chữa cháy
+Đáp án C.
+Câu 173: Hành vi vi phạm “Tàng trữ trái phép chất, hàng hóa nguy hiểm về cháy, nổ nhưng chưa đến mức truy cứu trách nhiệm hình sự” quy định tại khoản 4 Điều 14 Nghị định số 106/2025/NĐ-CP áp dụng hình thức xử phạt bổ sung nào sau đây?
+A. Tước quyền sử dụng giấy phép
+B. Tịch thu phương tiện vi phạm hành chính
+C. Tịch thu tang vật vi phạm hành chính
+D. Đình chỉ hoạt động có thời hạn
+Đáp án C.
+Câu 174: Hành vi vi phạm “không trang bị phương tiện phòng cháy, chữa cháy, cứu nạn, cứu hộ cho Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ chuyên ngành” quy định tại khoản 7 Điều 20 Nghị định số 106/2025/NĐ-CP áp dụng biện pháp khắc phục hậu quả nào sau đây?
+A. Buộc khắc phục lại tình trạng ban đầu
+B. Buộc trang bị phương tiện phòng cháy, chữa cháy, cứu nạn, cứu hộ bảo đảm theo quy định cho Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở
+C. Buộc trang bị phương tiện phòng cháy, chữa cháy, cứu nạn, cứu hộ bảo đảm theo quy định cho Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ chuyên ngành
+D. Buộc trang bị phương tiện phòng cháy, chữa cháy, cứu nạn, cứu hộ bảo đảm theo quy định cho Đội dân phòng
+Đáp án C.
+Câu 175: Hành vi vi phạm “đưa công trình, hạng mục công trình, phương tiện giao thông thuộc diện phải thẩm định thiết kế về phòng cháy và chữa cháy vào khai thác, sử dụng khi chưa có văn bản thẩm định thiết kế về phòng cháy và chữa cháy của cơ quan quản lý chuyên ngành” quy định tại khoản 2 Điều 32 Nghị định số 347/2026/NĐ-CP áp dụng hình thức xử phạt bổ sung nào sau đây?
+A. Tước quyền sử dụng giấy phép
+B. Tịch thu phương tiện vi phạm hành chính
+C. Tịch thu tang vật vi phạm hành chính
+D. Đình chỉ hoạt động có thời hạn
+Đáp án D.
+Câu 176: Hành vi vi phạm nào sau đây, thuộc trường hợp tổ chức/cá nhân vi phạm được quyền giải trình theo quy định của pháp luật về Xử lý VPHC?
+A. Niêm yết nội quy, biển báo, biển cấm, biển chỉ dẫn về phòng cháy, chữa cháy, cứu nạn, cứu hộ không đúng vị trí quy định (Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng).
+B. Không gửi báo cáo kết quả thực hiện công tác phòng cháy, chữa cháy, cứu nạn, cứu hộ của cơ sở (Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng).
+C. Không trang bị, lắp đặt đèn, phương tiện chiếu sáng sự cố, chỉ dẫn thoát nạn (Phạt tiền từ 10.000.000 đồng đến 15.000.000 đồng).
+D. Không duy trì hoạt động của thiết bị thuộc hệ thống báo cháy đã được trang bị, lắp đặt (Phạt tiền từ 10.000.000 đồng đến 20.000.000 đồng).
+Đáp án D.
+Câu 177: Hành vi vi phạm “Không có đủ lối đường thoát nạn của nhà, công trình” quy định tại điểm b khoản 5 Điều 24 Nghị định số 106/2025/NĐ-CP (mức phạt tiền từ 40.000.000 đồng đến 50.000.000 đồng) thuộc thẩm quyền xử phạt VPHC của ai?
+A. Chiến sĩ CAND
+B. Đội trưởng
+C. Trưởng phòng
+D. Giám đốc
+Đáp án D.
+Câu 178: Hành vi vi phạm “Trang bị, lắp đặt thiết bị thuộc hệ thống chữa cháy không bảo đảm theo quy định” quy định tại điểm b khoản 8 Điều 20 Nghị định số 106/2025/NĐ-CP (mức phạt tiền từ 30.000.000 đồng đến 40.000.000 đồng) thuộc thẩm quyền xử phạt VPHC của ai?
+A. Chiến sĩ CAND
+B. Đội trưởng
+C. Phó Đội trưởng
+D. Trưởng phòng
+Đáp án D.
+Câu 179: Hành vi vi phạm “Không duy trì hoạt động của hệ thống chữa cháy đã được trang bị, lắp đặt” quy định tại điểm b khoản 6 Điều 21 Nghị định số 106/2025/NĐ-CP (mức phạt tiền từ 40.000.000 đồng đến 50.000.000 đồng) thuộc thẩm quyền xử phạt VPHC của ai?
+A. Chiến sĩ CAND
+B. Đội trưởng
+C. Trưởng phòng
+D. Giám đốc
+Đáp án D.
+Câu 180: Hành vi vi phạm “đưa công trình, hạng mục công trình, phương tiện giao thông đã được thẩm duyệt thiết kế hoặc thẩm định thiết kế về phòng cháy và chữa cháy vào khai thác, sử dụng khi chủ đầu tư, chủ sở hữu công trình, chủ phương tiện giao thông chưa hoàn thành việc tổ chức nghiệm thu về phòng cháy và chữa cháy theo quy định” quy định tại khoản 1 Điều 32 Nghị định số 347/2026/NĐ-CP (mức phạt tiền từ 30.000.000 đồng đến 50.000.000 đồng) thuộc thẩm quyền xử phạt VPHC của ai?
+A. Chiến sĩ CAND
+B. Đội trưởng
+C. Trưởng phòng
+D. Giám đốc
+Đáp án D.
+Câu 181: Một vụ cháy chỉ được xác minh, giải quyết theo thủ tục hành chính khi đáp ứng đầy đủ bao nhiêu điều kiện theo quy định hiện hành?
+A. 02 điều kiện
+B. 03 điều kiện
+C. 04 điều kiện
+D. 05 điều kiện
+Đáp án C.
+Câu 182: Bốn điều kiện bắt buộc để một vụ cháy được xác minh, giải quyết theo thủ tục hành chính bao gồm những tiêu chí nào?
+A. Đám cháy đã dập tắt hoàn toàn; Không có người chết hoặc bị thương; Thiệt hại sơ bộ tài sản dưới 100 triệu đồng (hoặc rừng/đồng ruộng dưới 0,5 ha); Xác định ban đầu không có dấu hiệu tội phạm
+B. Đám cháy đã dập tắt hoàn toàn; Không có người chết; Thiệt hại tài sản dưới 200 triệu đồng; Xảy ra tại nhà dân
+C. Đám cháy đã dập tắt hoàn toàn; Không có người bị thương nặng; Thiệt hại tài sản dưới 50 triệu đồng; Không có khiếu nại
+D. Chỉ cần không có thiệt hại về người và thiệt hại tài sản dưới 100 triệu đồng
+Đáp án A.
+Câu 183: Đối với vụ cháy rừng, đồng ruộng (không có thiệt hại về người và không có dấu hiệu tội phạm), ngưỡng diện tích bị cháy tối đa để được giải quyết theo thủ tục hành chính là bao nhiêu?
+A. Dưới 0,1 ha
+B. Dưới 0,5 ha
+C. Dưới 1,0 ha
+D. Dưới 2,0 ha
+Đáp án B.
+Câu 184: Ngưỡng thiệt hại sơ bộ về tài sản tối đa để một vụ cháy (không có người chết/bị thương, không có dấu hiệu tội phạm) được xem xét giải quyết theo thủ tục hành chính là bao nhiêu?
+A. Dưới 50.000.000 đồng
+B. Dưới 100.000.000 đồng
+C. Dưới 200.000.000 đồng
+D. Dưới 500.000.000 đồng
+Đáp án B.
+Câu 185: Vụ cháy không đáp ứng đủ 04 điều kiện giải quyết theo thủ tục hành chính thì bắt buộc phải tiến hành xác minh, giải quyết theo trình tự, thủ tục nào?
+A. Trình tự, thủ tục xử phạt vi phạm hành chính
+B. Trình tự, thủ tục giải quyết tố giác, tin báo về tội phạm
+C. Trình tự, thủ tục thanh tra chuyên ngành
+D. Trình tự, thủ tục hòa giải dân sự
+Đáp án B.
+Câu 186: Một vụ cháy nhà ở hộ gia đình gây thiệt hại tài sản sơ bộ chỉ 15.000.000 đồng, không có dấu hiệu cố ý phóng hỏa nhưng làm 01 người bị thương thì vụ cháy này được giải quyết theo trình tự nào?
+A. Giải quyết theo thủ tục hành chính vì thiệt hại tài sản dưới 100 triệu đồng
+B. Bắt buộc xác minh, giải quyết theo trình tự, thủ tục giải quyết tố giác, tin báo về tội phạm
+C. Giao UBND cấp xã lập biên bản hòa giải
+D. Chuyển Công an cấp xã xử lý hành chính
+Đáp án B.
+Câu 187: Vụ cháy tại cơ sở thuộc diện quản lý về PCCC không có người chết hoặc bị thương, xác định ban đầu không có dấu hiệu tội phạm nhưng thiệt hại sơ bộ về tài sản 120.000.000 đồng thì giải quyết như thế nào?
+A. Giải quyết theo thủ tục hành chính do PC07 chủ trì
+B. Bắt buộc tiến hành xác minh, giải quyết theo trình tự, thủ tục giải quyết tố giác, tin báo về tội phạm
+C. Lập biên bản kiểm tra đột xuất và lưu hồ sơ cơ sở
+D. Giao Công an cấp xã xác minh ban đầu và kết thúc hồ sơ hành chính
+Đáp án B.
+Câu 188: Vụ cháy tại một xưởng sản xuất gây thiệt hại tài sản sơ bộ 65.000.000 đồng, không có thiệt hại về người, nhưng qua nắm tình hình ban đầu phát hiện có dấu hiệu vi phạm quy định về PCCC theo Điều 313 Bộ luật Hình sự thì giải quyết theo trình tự nào?
+A. Giải quyết theo thủ tục hành chính vì thiệt hại dưới 100 triệu đồng
+B. Bắt buộc tiến hành xác minh, giải quyết theo trình tự, thủ tục giải quyết tố giác, tin báo về tội phạm
+C. Ra quyết định xử phạt vi phạm hành chính đối với chủ xưởng
+D. Tạm đình chỉ hoạt động xưởng trong 30 ngày rồi lưu hồ sơ
+Đáp án B.
+Câu 189: Trường hợp vụ cháy nào sau đây đủ điều kiện để xác minh, giải quyết theo thủ tục hành chính?
+A. Đám cháy đã dập tắt hoàn toàn tại kho hàng, thiệt hại 80 triệu đồng, không người bị thương, nguyên nhân do sự cố chập điện ngẫu nhiên, không có dấu hiệu tội phạm
+B. Đám cháy đã dập tắt hoàn toàn tại nhà dân, thiệt hại 20 triệu đồng, làm 01 người bị bỏng nhẹ phải cấp cứu
+C. Đám cháy đã dập tắt hoàn toàn tại cửa hàng bách hóa (cơ sở quản lý), thiệt hại 150 triệu đồng, không có thiệt hại về người
+D. Đám cháy diện tích rừng trồng 0,8 ha, đã dập tắt hoàn toàn, không có người bị thương
+Đáp án A.
+Câu 190: Vụ cháy có dấu hiệu của tội cố ý phóng hỏa, hủy hoại tài sản gây thiệt hại sơ bộ 10.000.000 đồng, không có thiệt hại về người thì được giải quyết theo trình tự nào?
+A. Giải quyết theo thủ tục hành chính
+B. Bắt buộc tiến hành xác minh, giải quyết theo trình tự, thủ tục giải quyết tố giác, tin báo về tội phạm
+C. Chỉ xử phạt vi phạm hành chính đối với người gây cháy
+D. Giao tổ dân phố kiểm điểm, nhắc nhở
+Đáp án B.
+Câu 191: Công an cấp xã có thẩm quyền chủ trì xác minh, giải quyết theo thủ tục hành chính đối với loại vụ cháy nào?
+A. Vụ cháy không thuộc cơ sở thuộc diện quản lý về PCCC trên địa bàn quản lý theo phân cấp của Giám đốc Công an cấp tỉnh
+B. Tất cả các vụ cháy có thiệt hại dưới 100 triệu đồng xảy ra tại cơ sở do UBND cấp xã quản lý
+C. Vụ cháy có người bị thương nhẹ xảy ra tại nhà ở hộ gia đình
+D. Tất cả mọi vụ cháy xảy ra trên địa bàn xã, phường
+Đáp án A.
+Câu 192: Ai là người quy định phân cấp địa bàn quản lý để Công an cấp xã chủ trì xác minh, giải quyết theo thủ tục hành chính đối với vụ cháy không thuộc cơ sở thuộc diện quản lý về PCCC?
+A. Trưởng phòng Cảnh sát PCCC và CNCH
+B. Giám đốc Công an cấp tỉnh
+C. Chủ tịch UBND cấp tỉnh
+D. Cục trưởng Cục Cảnh sát PCCC và CNCH
+Đáp án B.
+Câu 193: Phòng Cảnh sát PCCC và CNCH (PC07) chủ trì giải quyết vụ cháy theo thủ tục hành chính trong trường hợp nào?
+A. Đối với các vụ cháy xảy ra tại cơ sở thuộc diện quản lý về PCCC thuộc phân cấp quản lý của Phòng Cảnh sát PCCC và CNCH (không có dấu hiệu tội phạm, thiệt hại dưới 100 triệu đồng, không thiệt hại về người)
+B. Đối với mọi vụ cháy xảy ra tại nhà ở riêng lẻ trên địa bàn tỉnh
+C. Đối với mọi vụ cháy có người bị thương nhưng thiệt hại tài sản dưới 100 triệu đồng
+D. Đối với các vụ cháy rừng có diện tích trên 0,5 ha
+Đáp án A.
+Câu 194: Phòng Cảnh sát PCCC và CNCH (PC07) chủ trì giải quyết theo trình tự, thủ tục giải quyết tố giác, tin báo về tội phạm đối với vụ cháy thuộc thẩm quyền thụ lý của Cảnh sát PCCC và CNCH khi có dấu hiệu tội phạm quy định tại các Điều nào của Bộ luật Hình sự?
+A. Điều 305, 307, 311, 312 và 313 Bộ luật Hình sự
+B. Điều 123, 134, 178 và 313 Bộ luật Hình sự
+C. Điều 108, 113, 305 và 313 Bộ luật Hình sự
+D. Chỉ duy nhất Điều 313 Bộ luật Hình sự
+Đáp án A.
+Câu 195: Vụ cháy tại cơ sở thuộc diện quản lý về PCCC không có người chết hoặc bị thương, không có dấu hiệu của tội phạm khác nhưng có thiệt hại tài sản sơ bộ từ 100 triệu đồng trở lên thì cơ quan nào chủ trì giải quyết theo trình tự giải quyết tố giác, tin báo về tội phạm?
+A. Công an cấp xã
+B. Phòng Cảnh sát PCCC và CNCH (PC07)
+C. Cơ quan An ninh điều tra Công an cấp tỉnh
+D. Viện kiểm sát nhân dân cấp tỉnh
+Đáp án B.
+Câu 196: Cơ quan Cảnh sát điều tra Công an cấp tỉnh có thẩm quyền chủ trì xác minh, giải quyết ngay từ ban đầu đối với trường hợp vụ cháy nào?
+A. Các vụ cháy có dấu hiệu tội phạm thuộc thẩm quyền, đặc biệt là các vụ cháy có người chết hoặc bị thương, hoặc các vụ cháy do các cơ quan khác chuyển giao theo quy định của pháp luật tố tụng hình sự
+B. Tất cả các vụ cháy tại cơ sở thuộc diện quản lý của PC07
+C. Vụ cháy nhà dân gây thiệt hại tài sản 40 triệu đồng, không có người chết/bị thương, không có dấu hiệu tội phạm
+D. Vụ cháy có dấu hiệu tội phạm xâm phạm an ninh quốc gia
+Đáp án A.
+Câu 197: Cơ quan nào có thẩm quyền tiếp nhận, xác minh, giải quyết các vụ cháy có dấu hiệu tội phạm xâm phạm an ninh quốc gia?
+A. Phòng Cảnh sát PCCC và CNCH (PC07)
+B. Cơ quan Cảnh sát điều tra Công an cấp tỉnh
+C. Cơ quan An ninh điều tra Công an cấp tỉnh / Bộ Công an
+D. Công an cấp xã nơi xảy ra vụ cháy
+Đáp án C.
+Câu 198: Xảy ra vụ cháy tại một nhà ở hộ gia đình không thuộc diện quản lý về PCCC, đám cháy được dập tắt hoàn toàn, không có người chết hay bị thương, thiệt hại sơ bộ khoảng 25 triệu đồng do chập ổ cắm điện, không có dấu hiệu tội phạm. Cơ quan nào chủ trì xác minh, giải quyết vụ cháy này?
+A. Công an cấp xã (theo thủ tục hành chính)
+B. Phòng Cảnh sát PCCC và CNCH (PC07)
+C. Cơ quan Cảnh sát điều tra Công an cấp tỉnh
+D. Cơ quan An ninh điều tra
+Đáp án A.
+Câu 199: Xảy ra vụ cháy tại một khách sạn 05 tầng (thuộc phân cấp quản lý của PC07), đám cháy được dập tắt kịp thời, không có thiệt hại về người, thiệt hại tài sản sơ bộ khoảng 40 triệu đồng, xác định ban đầu do sự cố kỹ thuật thiết bị điện, không có dấu hiệu tội phạm. Cơ quan nào chủ trì giải quyết và theo thủ tục nào?
+A. PC07 chủ trì giải quyết theo thủ tục hành chính
+B. Công an cấp xã chủ trì giải quyết theo thủ tục hành chính
+C. PC07 chủ trì giải quyết theo thủ tục giải quyết tố giác, tin báo về tội phạm
+D. Cơ quan Cảnh sát điều tra chủ trì giải quyết
+Đáp án A.
+Câu 200: Xảy ra vụ cháy tại một cơ sở sản xuất gây thiệt hại tài sản 70 triệu đồng và làm 01 công nhân tử vong. Cơ quan nào có thẩm quyền chủ trì xác minh, giải quyết ngay từ ban đầu?
+A. Cơ quan Cảnh sát điều tra Công an cấp tỉnh
+B. Phòng Cảnh sát PCCC và CNCH (PC07)
+C. Công an cấp xã
+D. Thanh tra Sở Lao động - Thương binh và Xã hội
+Đáp án A.
+`;
 
-        function gfMul(a, b) {
-            return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
-        }
+    function parseQuestionsFromRawText(raw) {
+        const parsedList = [];
+        const blocks = raw.split(/(?=(?:Câu|Question)\s*\d+[\.\:\)])/i).map(b => b.trim()).filter(Boolean);
+        blocks.forEach((block, idx) => {
+            const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 3) return;
 
-        function rsGeneratorPoly(degree) {
-            let poly = [1];
-            for (let i = 0; i < degree; i++) {
-                const next = new Array(poly.length + 1).fill(0);
-                for (let j = 0; j < poly.length; j++) {
-                    next[j] ^= poly[j];
-                    next[j + 1] ^= gfMul(poly[j], EXP[i]);
+            let qText = lines[0].replace(/^(?:Câu|Question)\s*\d+[\.\:\)]\s*/i, '');
+            const opts = [];
+            let ansIdx = 0;
+
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i];
+                const optMatch = line.match(/^([A-D])[\.\)\:]\s*(.+)$/i);
+                const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer)\s*[\:\-\.]?\s*([A-D])/i);
+                if (optMatch) {
+                    opts.push(optMatch[2].trim());
+                } else if (ansMatch) {
+                    ansIdx = ['A', 'B', 'C', 'D'].indexOf(ansMatch[1].toUpperCase());
+                } else if (opts.length === 0) {
+                    qText += ' ' + line;
                 }
-                poly = next;
-            }
-            return poly;
-        }
-
-        function rsEncode(data, ecCount) {
-            const gen = rsGeneratorPoly(ecCount);
-            const res = new Array(data.length + ecCount).fill(0);
-            for (let i = 0; i < data.length; i++) res[i] = data[i];
-            for (let i = 0; i < data.length; i++) {
-                const coef = res[i];
-                if (coef !== 0) {
-                    for (let j = 0; j < gen.length; j++) {
-                        res[i + j] ^= gfMul(gen[j], coef);
-                    }
-                }
-            }
-            return res.slice(data.length);
-        }
-
-        const VERSIONS = [
-            null,
-            [26, 7, 1, []],
-            [44, 10, 1, [6, 18]],
-            [70, 15, 1, [6, 22]],
-            [100, 20, 1, [6, 26]],
-            [134, 26, 1, [6, 30]],
-            [172, 18, 2, [6, 34]],
-            [196, 20, 2, [6, 22, 38]],
-            [242, 24, 2, [6, 24, 42]],
-            [292, 30, 2, [6, 26, 46]],
-            [346, 18, 4, [6, 28, 50]]
-        ];
-
-        function encodeData(text) {
-            const bytes = new TextEncoder().encode(text);
-            let ver = 1;
-            for (; ver <= 10; ver++) {
-                const [totalCW, ecCW, blocks] = VERSIONS[ver];
-                const dataCW = totalCW - ecCW * blocks;
-                const headerBits = ver <= 9 ? 12 : 20;
-                if (headerBits + bytes.length * 8 <= dataCW * 8) break;
-            }
-            if (ver > 10) ver = 10;
-
-            const [totalCW, ecCW, blocks, align] = VERSIONS[ver];
-            const dataCW = totalCW - ecCW * blocks;
-            const bits = [];
-            const pushBits = (val, len) => {
-                for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
-            };
-
-            pushBits(0b0100, 4); // Byte mode
-            pushBits(bytes.length, ver <= 9 ? 8 : 16);
-            for (const b of bytes) pushBits(b, 8);
-
-            const maxBits = dataCW * 8;
-            const termLen = Math.min(4, maxBits - bits.length);
-            pushBits(0, termLen);
-            while (bits.length % 8 !== 0) bits.push(0);
-
-            const codewords = [];
-            for (let i = 0; i < bits.length; i += 8) {
-                let byte = 0;
-                for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
-                codewords.push(byte);
-            }
-            const pads = [0xec, 0x11];
-            let pIdx = 0;
-            while (codewords.length < dataCW) {
-                codewords.push(pads[pIdx % 2]);
-                pIdx++;
             }
 
-            const blockSize = Math.floor(dataCW / blocks);
-            const extraBlocks = dataCW % blocks;
-            const dataBlocks = [];
-            const ecBlocks = [];
-            let offset = 0;
-            for (let b = 0; b < blocks; b++) {
-                const len = blockSize + (b >= blocks - extraBlocks ? 1 : 0);
-                const slice = codewords.slice(offset, offset + len);
-                offset += len;
-                dataBlocks.push(slice);
-                ecBlocks.push(rsEncode(slice, ecCW));
+            if (qText && opts.length >= 2) {
+                while (opts.length < 4) opts.push('Phương án khác');
+                parsedList.push({
+                    id: idx + 1,
+                    q: qText,
+                    opts: opts.slice(0, 4),
+                    ans: Math.max(0, ansIdx)
+                });
             }
-
-            const finalCW = [];
-            const maxDataLen = blockSize + (extraBlocks > 0 ? 1 : 0);
-            for (let i = 0; i < maxDataLen; i++) {
-                for (let b = 0; b < blocks; b++) {
-                    if (i < dataBlocks[b].length) finalCW.push(dataBlocks[b][i]);
-                }
-            }
-            for (let i = 0; i < ecCW; i++) {
-                for (let b = 0; b < blocks; b++) {
-                    finalCW.push(ecBlocks[b][i]);
-                }
-            }
-            return { ver, finalCW, align };
-        }
-
-        function buildMatrix(text) {
-            const { ver, finalCW, align } = encodeData(text);
-            const size = 17 + ver * 4;
-            const modules = Array.from({ length: size }, () => new Array(size).fill(null));
-            const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
-
-            const setFunc = (r, c, val) => {
-                if (r >= 0 && r < size && c >= 0 && c < size) {
-                    modules[r][c] = val ? 1 : 0;
-                    isFunc[r][c] = true;
-                }
-            };
-
-            const drawFinder = (r, c) => {
-                for (let dr = -1; dr <= 7; dr++) {
-                    for (let dc = -1; dc <= 7; dc++) {
-                        const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
-                        const inBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
-                        const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-                        setFunc(r + dr, c + dc, inOuter && (inBorder || inCenter));
-                    }
-                }
-            };
-
-            drawFinder(0, 0);
-            drawFinder(0, size - 7);
-            drawFinder(size - 7, 0);
-
-            for (let i = 0; i < align.length; i++) {
-                for (let j = 0; j < align.length; j++) {
-                    const r = align[i], c = align[j];
-                    if (isFunc[r][c]) continue;
-                    for (let dr = -2; dr <= 2; dr++) {
-                        for (let dc = -2; dc <= 2; dc++) {
-                            const val = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
-                            setFunc(r + dr, c + dc, val);
-                        }
-                    }
-                }
-            }
-
-            for (let i = 8; i < size - 8; i++) {
-                if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
-                if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
-            }
-
-            for (let i = 0; i < 9; i++) {
-                if (!isFunc[8][i]) setFunc(8, i, false);
-                if (!isFunc[i][8]) setFunc(i, 8, false);
-            }
-            for (let i = 0; i < 8; i++) {
-                setFunc(8, size - 1 - i, false);
-                setFunc(size - 1 - i, 8, false);
-            }
-            setFunc(size - 8, 8, true);
-
-            if (ver >= 7) {
-                let rem = ver;
-                for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
-                const vBits = (ver << 12) | rem;
-                for (let i = 0; i < 18; i++) {
-                    const bit = ((vBits >> i) & 1) === 1;
-                    const a = size - 11 + (i % 3);
-                    const b = Math.floor(i / 3);
-                    setFunc(a, b, bit);
-                    setFunc(b, a, bit);
-                }
-            }
-
-            const bitStream = [];
-            for (const cw of finalCW) {
-                for (let b = 7; b >= 0; b--) bitStream.push((cw >> b) & 1);
-            }
-
-            let bitIdx = 0;
-            let upward = true;
-            for (let col = size - 1; col >= 1; col -= 2) {
-                if (col === 6) col--;
-                for (let step = 0; step < size; step++) {
-                    const row = upward ? (size - 1 - step) : step;
-                    for (let dx = 0; dx < 2; dx++) {
-                        const c = col - dx;
-                        if (!isFunc[row][c]) {
-                            const rawBit = bitIdx < bitStream.length ? bitStream[bitIdx++] : 0;
-                            const mask = ((row + c) % 2 === 0) ? 1 : 0;
-                            modules[row][c] = rawBit ^ mask;
-                        }
-                    }
-                }
-                upward = !upward;
-            }
-
-            const fmt = 0x77c4;
-            for (let i = 0; i <= 5; i++) setFunc(8, i, ((fmt >> i) & 1) === 1);
-            setFunc(8, 7, ((fmt >> 6) & 1) === 1);
-            setFunc(8, 8, ((fmt >> 7) & 1) === 1);
-            setFunc(7, 8, ((fmt >> 8) & 1) === 1);
-            for (let i = 9; i < 15; i++) setFunc(14 - i, 8, ((fmt >> i) & 1) === 1);
-
-            for (let i = 0; i < 8; i++) setFunc(size - 1 - i, 8, ((fmt >> i) & 1) === 1);
-            for (let i = 8; i < 15; i++) setFunc(8, size - 15 + i, ((fmt >> i) & 1) === 1);
-
-            return modules;
-        }
-
-        function renderToCanvas(canvas, text) {
-            const matrix = buildMatrix(text);
-            const n = matrix.length;
-            const quietZone = 3;
-            const totalModules = n + quietZone * 2;
-            const pxSize = canvas.width;
-            const cell = pxSize / totalModules;
-
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, pxSize, pxSize);
-
-            ctx.fillStyle = '#090d16';
-            for (let r = 0; r < n; r++) {
-                for (let c = 0; c < n; c++) {
-                    if (matrix[r][c] === 1) {
-                        const x = Math.floor((c + quietZone) * cell);
-                        const y = Math.floor((r + quietZone) * cell);
-                        const w = Math.ceil((c + quietZone + 1) * cell) - x;
-                        const h = Math.ceil((r + quietZone + 1) * cell) - y;
-                        ctx.fillRect(x, y, w, h);
-                    }
-                }
-            }
-        }
-
-        return { renderToCanvas };
-    })();
-
-    /**
-     * ============================================================================
-     * PHẦN 2: NGÂN HÀNG 200 CÂU HỎI CHUẨN PCCC & CNCH
-     * ============================================================================
-     */
-    const CORE_PCCC_QUESTIONS = [
-        { q: "Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ số 55/2024/QH15 có hiệu lực thi hành từ ngày nào?", opts: ["01/01/2025", "01/07/2025", "01/01/2026", "01/10/2025"], ans: 1 },
-        { q: "Theo Luật PCCC và CNCH năm 2024, nguyên tắc phòng cháy, chữa cháy, cứu nạn, cứu hộ ưu tiên yếu tố nào trước hết?", opts: ["Bảo vệ tài sản của Nhà nước", "Bảo vệ tính mạng, sức khỏe con người", "Bảo vệ môi trường sinh thái", "Huy động lực lượng chuyên trách"], ans: 1 },
-        { q: "Khi phát hiện cháy, người phát hiện cháy phải thực hiện hành động nào đầu tiên?", opts: ["Thu dọn tài sản cá nhân", "Báo động cho mọi người xung quanh biết và báo cháy cho cơ quan Cảnh sát PCCC (114)", "Chạy lên tầng cao nhất", "Quay video đăng mạng xã hội"], ans: 1 },
-        { q: "Số điện thoại khẩn cấp báo cháy, cứu nạn, cứu hộ thống nhất trên toàn quốc là số nào?", opts: ["113", "114", "115", "112"], ans: 1 },
-        { q: "Khi sử dụng bình chữa cháy xách tay khí CO2, cần đặc biệt lưu ý điều gì để tránh bị bỏng lạnh?", opts: ["Cầm trực tiếp vào loa phun bằng kim loại", "Chỉ cầm vào tay cầm cách nhiệt, không cầm vào loa phun hay ống dẫn khí", "Dốc ngược bình trước khi bóp cò", "Phun ngược chiều gió"], ans: 1 },
-        { q: "Khoảng cách an toàn tối thiểu khi đứng phun bình chữa cháy bột xách tay vào đám cháy chất rắn/lỏng thường là bao nhiêu?", opts: ["0,5m đến 1m", "1,5m đến 4m", "6m đến 8m", "Trên 10m"], ans: 1 },
-        { q: "Ký hiệu ABC trên thân bình chữa cháy bột mang ý nghĩa gì?", opts: ["Tên hãng sản xuất bình", "Chữa được các đám cháy chất rắn (A), chất lỏng (B) và chất khí (C)", "Áp suất nạp khí trong bình", "Hạn sử dụng 3 năm"], ans: 1 },
-        { q: "Khi thoát nạn trong môi trường nhiều khói độc, tư thế di chuyển đúng nhất là gì?", opts: ["Chạy thẳng người thật nhanh", "Cúi thấp người hoặc bò sát mặt sàn, dùng khăn ướt che mũi miệng", "Nín thở chạy ngược lên sân thượng", "Đi thang máy để xuống nhanh"], ans: 1 },
-        { q: "Tại sao tuyệt đối không sử dụng thang máy thông thường để thoát nạn khi xảy ra hỏa hoạn trong nhà cao tầng?", opts: ["Thang máy chạy quá chậm", "Có thể mất điện đột ngột làm kẹt thang hoặc giếng thang trở thành ống hút khói độc", "Thang máy chỉ dành cho lực lượng chữa cháy", "Cửa thang máy dễ bị khóa tự động"], ans: 1 },
-        { q: "Đối với đám cháy thiết bị điện đang có điện, tuyệt đối KHÔNG được sử dụng chất chữa cháy nào sau đây?", opts: ["Khí CO2", "Bột chữa cháy ABC", "Nước (phun trực tiếp chưa ngắt điện)", "Cát khô"], ans: 2 },
-        { q: "Đám cháy dầu mỡ trong chảo đang đun nấu trên bếp nên xử lý ban đầu bằng cách nào an toàn nhất?", opts: ["Dội ngay một chậu nước lạnh vào chảo", "Tắt bếp, dùng nắp vung đậy kín miệng chảo hoặc phủ chăn chiên ướt lên trên", "Dùng quạt thổi tắt lửa", "Bưng chảo dầu chạy ra ngoài"], ans: 1 },
-        { q: "Khi phát hiện mùi khí gas rò rỉ nồng nặc trong bếp, hành động nào sau đây CỰC KỲ NGUY HIỂM?", opts: ["Mở nhẹ nhàng các cửa sổ cho thông thoáng", "Khóa van bình gas ngay lập tức", "Bật công tắc đèn điện, bật quạt thông gió hoặc bật lửa kiểm tra", "Rời khỏi khu vực nguy hiểm và báo lực lượng chức năng"], ans: 2 },
-        { q: "Kim đồng hồ áp suất trên bình chữa cháy bột chỉ về vạch màu ĐỎ có ý nghĩa gì?", opts: ["Bình đang hoạt động tốt nhất", "Áp suất trong bình quá thấp, không đủ lực đẩy bột ra ngoài (cần nạp sạc lại)", "Áp suất bình đang vượt ngưỡng an toàn", "Bình chỉ dùng cho đám cháy điện"], ans: 1 },
-        { q: "Ngày Toàn dân phòng cháy và chữa cháy hàng năm được quy định là ngày nào?", opts: ["Ngày 04 tháng 10", "Ngày 19 tháng 8", "Ngày 02 tháng 9", "Ngày 15 tháng 5"], ans: 0 },
-        { q: "Theo quy định về PCCC, lối thoát nạn trong cơ sở, nhà ở kết hợp kinh doanh phải đảm bảo yêu cầu nào?", opts: ["Có thể tận dụng để xếp hàng hóa gọn gàng", "Luôn thông thoáng, không bị che chắn, cửa mở theo chiều thoát nạn", "Khóa chặt ban đêm để chống trộm", "Chỉ cần rộng 0,5 mét"], ans: 1 },
-        { q: "Trong 4 yếu tố của tứ diện lửa (chất cháy, chất oxy hóa, nguồn nhiệt và phản ứng dây chuyền), bình bột chữa cháy chủ yếu dập tắt đám cháy bằng cơ chế nào?", opts: ["Làm lạnh sâu vùng cháy xuống dưới 0°C", "Kìm hãm phản ứng cháy hóa học và cách ly chất cháy với oxy", "Hòa tan chất cháy", "Hút hết khí độc"], ans: 1 },
-        { q: "Hành vi cố ý báo cháy giả hoặc làm hư hỏng phương tiện PCCC bị xử lý như thế nào?", opts: ["Chỉ nhắc nhở bằng lời nói", "Bị xử phạt vi phạm hành chính hoặc truy cứu trách nhiệm hình sự tùy mức độ", "Không bị xử lý nếu chưa gây cháy", "Chỉ phạt cảnh cáo nội bộ"], ans: 1 },
-        { q: "Cơ quan, tổ chức, hộ gia đình phải tự kiểm tra an toàn PCCC định kỳ như thế nào?", opts: ["Chỉ kiểm tra khi có đoàn thanh tra", "Kiểm tra thường xuyên và định kỳ theo quy định pháp luật về PCCC", "5 năm kiểm tra 1 lần", "Chỉ kiểm tra vào mùa hanh khô"], ans: 1 },
-        { q: "Khi quần áo trên người bị bắt lửa, hành động đúng để dập lửa nhanh và giảm bỏng là gì?", opts: ["Chạy thật nhanh để gió thổi tắt lửa", "Dừng lại, nằm xuống sàn và lăn qua lăn lại (Stop, Drop and Roll), che mặt bằng hai tay", "Đứng yên kêu cứu", "Dùng tay không phủi lửa trên mặt"], ans: 1 },
-        { q: "Lực lượng PCCC cơ sở và chuyên ngành được thành lập tại đâu?", opts: ["Chỉ ở các trụ sở Cảnh sát PCCC", "Tại các cơ quan, tổ chức, doanh nghiệp có nguy hiểm về cháy, nổ theo quy định", "Chỉ ở các bệnh viện tuyến trung ương", "Tại các trường đại học"], ans: 1 },
-        { q: "[Phần C - Câu 1] Khi xảy ra sự cố cháy tại tầng 5 chung cư 15 tầng, khói đã lan vào hành lang chính, người dân ở tầng 10 nên xử lý thế nào?", opts: ["Chạy xuyên qua màn khói dày đặc xuống tầng 1", "Đóng kín cửa căn hộ, chèn khe cửa bằng khăn ướt, ra ban công thoáng khí gọi 114 và ra hiệu cứu nạn", "Bấm thang máy đi xuống hầm", "Nhảy từ ban công tầng 10 xuống"], ans: 1 },
-        { q: "[Phần C - Câu 2] Trong quy trình thao tác bình chữa cháy xách tay bột MFZ4, thứ tự 4 bước chuẩn xác là gì?", opts: ["Rút chốt -> Lắc xóc bình -> Hướng loa phun vào gốc lửa -> Bóp van", "Lắc xóc bình -> Rút chốt hãm kẹp chì -> Hướng loa phun vào gốc ngọn lửa -> Bóp van xả bột", "Bóp van -> Rút chốt -> Lắc bình -> Phun lên ngọn lửa", "Rút chốt -> Phun thẳng lên đỉnh ngọn lửa -> Lắc bình"], ans: 1 },
-        { q: "[Phần C - Câu 3] Khi cứu người bị nạn trong đám cháy có khói khí độc, nguyên tắc bảo đảm an toàn cho người cứu nạn là gì?", opts: ["Lao vào một mình càng nhanh càng tốt", "Trang bị phương tiện bảo vệ cơ quan hô hấp, có dây dẫn hướng/đồng đội hỗ trợ và kiểm soát lối thoát", "Tắt toàn bộ đèn pin để tránh kích nổ", "Mở tung mọi cánh cửa phòng đang cháy lớn"], ans: 1 },
-        { q: "[Phần C - Câu 4] Sơ cứu ban đầu cho nạn nhân bị bỏng nhiệt mức độ vừa tại hiện trường cháy cần thực hiện bước nào trước?", opts: ["Bôi kem đánh răng hoặc nước mắm lên vết bỏng", "Làm mát vùng bỏng bằng nước sạch mát trong 15-20 phút, che phủ bằng gạc sạch vô trùng", "Chọc vỡ các nốt phồng rộp", "Bóc mạnh quần áo dính chặt vào da"], ans: 1 },
-        { q: "[Phần C - Câu 5] Khi thực hiện hô hấp nhân tạo và ép tim ngoài lồng ngực (CPR) cho nạn nhân ngạt khói ngừng tuần hoàn, tỷ lệ ép tim / thổi ngạt chuẩn cho người lớn là bao nhiêu?", opts: ["15 lần ép tim : 2 lần thổi ngạt", "30 lần ép tim : 2 lần thổi ngạt", "5 lần ép tim : 1 lần thổi ngạt", "50 lần ép tim : 5 lần thổi ngạt"], ans: 1 },
-        { q: "[Phần C - Câu 6] Họng nước chữa cháy vách tường trong tòa nhà được trang bị gồm những bộ phận cơ bản nào?", opts: ["Van góc, cuộn vòi chữa cháy và lăng phun", "Chỉ có bình khí CO2", "Bơm tay và xô múc nước", "Đầu báo khói và chuông báo cháy"], ans: 0 },
-        { q: "[Phần C - Câu 7] Trước khi mở một cánh cửa đóng kín nghi ngờ phía sau đang có đám cháy lớn, cần kiểm tra bằng cách nào?", opts: ["Đạp tung cửa thật mạnh", "Dùng mu bàn tay kiểm tra nhiệt độ bề mặt cửa và tay nắm; nếu nóng không được mở", "Áp sát mặt vào khe cửa nhìn vào", "Đứng thẳng đối diện chính diện cánh cửa rồi mở"], ans: 1 },
-        { q: "[Phần C - Câu 8] Phương tiện nào sau đây thuộc nhóm phương tiện cứu nạn, cứu hộ chuyên dụng của lực lượng Cảnh sát PCCC & CNCH?", opts: ["Xe thang chữa cháy, thiết bị banh cắt thủy lực, máy dò tìm nạn nhân trong đống đổ nát", "Xe bồn chở xăng dầu", "Máy đo nồng độ cồn giao thông", "Xe quét rác đô thị"], ans: 0 },
-        { q: "[Phần C - Câu 9] Khi sử dụng bình chữa cháy CO2 trong phòng kín diện tích nhỏ, sau khi dập tắt lửa cần làm gì ngay?", opts: ["Đóng kín cửa phòng để giữ khí CO2", "Nhanh chóng rời khỏi phòng và mở thông thoáng để tránh ngạt do thiếu oxy", "Bật điều hòa chế độ lạnh nhất", "Ngồi nghỉ ngay cạnh vị trí vừa phun"], ans: 1 },
-        { q: "[Phần C - Câu 10] Lối thoát nạn thứ hai đối với nhà ở riêng lẻ kết hợp sản xuất, kinh doanh (nhà ống) có thể bố trí qua đâu?", opts: ["Cửa sổ có lồng sắt hàn kín không lối mở", "Ban công, lô gia, lối lên mái sang nhà bên cạnh hoặc thang dây thoát nạn", "Giếng trời bịt kín bằng kính cường lực cố định", "Kho chứa hóa chất dễ cháy"], ans: 1 },
-        { q: "[Phần C - Câu 11] Nguyên nhân phổ biến nhất gây cháy tại các hộ gia đình và cơ sở kinh doanh hiện nay là gì?", opts: ["Sét đánh trực tiếp", "Sự cố hệ thống điện và thiết bị tiêu thụ điện (quá tải, chập mạch, câu mắc tùy tiện)", "Tự bốc cháy do ánh nắng mặt trời", "Động đất"], ans: 1 },
-        { q: "[Phần C - Câu 12] Khi sạc xe đạp điện, xe máy điện tại nhà để đảm bảo an toàn PCCC cần tuân thủ quy tắc nào?", opts: ["Sạc qua đêm ngay cạnh cầu thang thoát nạn duy nhất", "Sạc nơi thông thoáng, cách xa vật dễ cháy, dùng bộ sạc chính hãng và rút điện khi pin đầy", "Phủ vải lên bộ sạc để chống bụi", "Cắm chung ổ điện với nhiều thiết bị công suất lớn"], ans: 1 },
-        { q: "[Phần C - Câu 13] Nhiệm vụ trọng tâm của phương châm '4 tại chỗ' trong công tác PCCC và CNCH bao gồm những gì?", opts: ["Chỉ huy tại chỗ, lực lượng tại chỗ, phương tiện tại chỗ, vật tư và hậu cần tại chỗ", "Báo cáo tại chỗ, kiểm điểm tại chỗ, khen thưởng tại chỗ, kỷ luật tại chỗ", "Xây dựng tại chỗ, thiết kế tại chỗ, thẩm duyệt tại chỗ, nghiệm thu tại chỗ", "Họp tại chỗ, tuyên truyền tại chỗ, ký cam kết tại chỗ, lưu hồ sơ tại chỗ"], ans: 0 }
-    ];
+        });
+        return parsedList;
+    }
 
     function buildDefault200Questions() {
-        const list = [];
-        const topics = [
-            { prefix: "Về quy định an toàn điện PCCC", q: "Thiết bị bảo vệ nào có tác dụng tự động ngắt mạch điện khi xảy ra quá tải hoặc ngắn mạch?", opts: ["Aptomat (CB) hoặc cầu chì đúng định mức", "Ổ cắm nối dài nhiều tầng", "Công tắc đảo chiều", "Biến trở điều chỉnh ánh sáng"], ans: 0 },
-            { prefix: "Về hệ thống báo cháy tự động", q: "Đầu báo cháy khói quang học hoạt động dựa trên nguyên lý nào?", opts: ["Sự tán xạ hoặc suy giảm tia sáng khi có hạt khói đi vào buồng quang", "Nhiệt độ môi trường vượt quá 100°C", "Tiếng nổ lớn phát ra từ đám cháy", "Sự thay đổi độ ẩm không khí"], ans: 0 },
-            { prefix: "Về chữa cháy chất lỏng (Xăng, dầu)", q: "Chất chữa cháy nào đạt hiệu quả cao nhất để dập tắt đám cháy bể chứa xăng dầu diện tích lớn?", opts: ["Bọt chữa cháy (Foam)", "Nước phun tia đặc", "Khí Nitơ áp suất thấp", "Quạt gió công suất lớn"], ans: 0 },
-            { prefix: "Về quản lý chất nguy hiểm cháy nổ", q: "Khi sắp xếp hàng hóa trong kho vật tư, khoảng cách an toàn tối thiểu từ đỉnh hàng hóa đến đầu phun Sprinkler hoặc trần nhà là bao nhiêu?", opts: ["Tối thiểu 0,5 mét", "Sát trần nhà để tiết kiệm diện tích", "0,05 mét", "Không cần khoảng cách"], ans: 0 },
-            { prefix: "Về trách nhiệm người đứng đầu cơ sở", q: "Người đứng đầu cơ quan, tổ chức có trách nhiệm gì trong công tác PCCC và CNCH?", opts: ["Tổ chức tuyên truyền, ban hành nội quy, trang bị phương tiện và duy trì điều kiện an toàn PCCC", "Chỉ chịu trách nhiệm khi cơ sở có vốn nhà nước", "Giao toàn bộ trách nhiệm cho bảo vệ ca đêm", "Miễn trừ trách nhiệm nếu đã mua bảo hiểm"], ans: 0 },
-            { prefix: "Về kỹ năng thoát nạn nhà cao tầng", q: "Đèn chỉ dẫn thoát nạn (EXIT) trong các tòa nhà công cộng phải đảm bảo yêu cầu nào?", opts: ["Luôn sáng (kể cả khi mất điện lưới nhờ pin dự phòng) và chỉ rõ hướng ra lối thoát nạn", "Chỉ bật khi có khách tham quan", "Lắp đặt sát mặt đất bị che khuất", "Sử dụng bóng đèn sợi đốt màu vàng nhạt"], ans: 0 },
-            { prefix: "Về an toàn hàn cắt kim loại", q: "Trước khi tiến hành hàn cắt kim loại tại khu vực sửa chữa, người thợ hàn phải làm gì?", opts: ["Di chuyển vật liệu dễ cháy ra xa tối thiểu 10m, che chắn xỉ hàn và bố trí bình chữa cháy trực sẵn", "Hàn ngay lập tức để kịp tiến độ", "Tắt toàn bộ hệ thống báo cháy tòa nhà", "Đổ nước ướt sũng ổ cắm điện gần đó"], ans: 0 },
-            { prefix: "Về cứu nạn cứu hộ dưới nước", q: "Khi phát hiện người bị đuối nước, biện pháp cứu nạn an toàn nhất cho người không chuyên là gì?", opts: ["Hô hoán trợ giúp, ném phao, sào dài hoặc dây buộc vật nổi cho nạn nhân bám vào", "Nhảy ngay xuống ôm chặt cổ nạn nhân", "Đứng chờ nước rút", "Bơi ra từ phía trước mặt nạn nhân"], ans: 0 },
-            { prefix: "Về kiểm tra bình chữa cháy", q: "Tần suất kiểm tra ngoại quan, niêm phong và áp suất bình chữa cháy xách tay tại cơ sở là bao lâu?", opts: ["Ít nhất 01 lần/tháng", "05 năm/lần", "Chỉ kiểm tra sau khi đã phun hết", "02 năm/lần"], ans: 0 },
-            { prefix: "Về biển cấm, biển báo PCCC", q: "Biển báo 'CẤM LỬA' và 'CẤM HÚT THUỐC' bắt buộc niêm yết ở khu vực nào?", opts: ["Kho xăng dầu, trạm biến áp, kho hóa chất, xưởng gỗ và nơi có nguy hiểm cháy nổ", "Chỉ ở cổng bảo vệ", "Chỉ trong phòng họp", "Không bắt buộc nếu có camera"], ans: 0 }
-        ];
-
-        for (let i = 0; i < 200; i++) {
-            if (i < CORE_PCCC_QUESTIONS.length) {
-                const item = CORE_PCCC_QUESTIONS[i];
-                list.push({
-                    id: i + 1,
-                    q: item.q,
-                    opts: [...item.opts],
-                    ans: item.ans
-                });
-            } else {
-                const t = topics[(i - CORE_PCCC_QUESTIONS.length) % topics.length];
-                const variantNum = Math.floor((i - CORE_PCCC_QUESTIONS.length) / topics.length) + 1;
-                const shift = i % 4;
-                const rotatedOpts = [0, 1, 2, 3].map(idx => t.opts[(idx - shift + 4) % 4]);
-                const newAns = (t.ans + shift) % 4;
-
-                list.push({
-                    id: i + 1,
-                    q: `[Chuyên đề ${variantNum} - ${t.prefix}] ${t.q}`,
-                    opts: rotatedOpts,
-                    ans: newAns
-                });
-            }
-        }
-        return list;
+        return parseQuestionsFromRawText(RAW_200_QUESTIONS_TEXT);
     }
 
     /**
@@ -1011,7 +1911,7 @@ D. 112
      * ============================================================================
      */
     window.addEventListener('DOMContentLoaded', () => {
-        const saved = localStorage.getItem('pccc_quiz_bank_v1');
+        const saved = localStorage.getItem('pccc_quiz_bank_v2');
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
@@ -2222,7 +3122,7 @@ D. 112
     }
 
     function resetDefault200Bank() {
-        localStorage.removeItem('pccc_quiz_bank_v1');
+        localStorage.removeItem('pccc_quiz_bank_v2');
         questionBank = buildDefault200Questions();
         regenerateDecks(false);
         showToast('Đã khôi phục nguyên bản 200 câu hỏi PCCC & CNCH!', 'success');
@@ -2261,38 +3161,7 @@ D. 112
                 return;
             }
         } else {
-            const blocks = raw.split(/(?=(?:Câu|Question)\s*\d+[\.\:\)])/i).map(b => b.trim()).filter(Boolean);
-            blocks.forEach((block, idx) => {
-                const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-                if (lines.length < 3) return;
-
-                let qText = lines[0].replace(/^(?:Câu|Question)\s*\d+[\.\:\)]\s*/i, '');
-                const opts = [];
-                let ansIdx = 0;
-
-                for (let i = 1; i < lines.length; i++) {
-                    const line = lines[i];
-                    const optMatch = line.match(/^([A-D])[\.\)\:]\s*(.+)$/i);
-                    const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer)\s*[\:\-]?\s*([A-D])/i);
-                    if (optMatch) {
-                        opts.push(optMatch[2].trim());
-                    } else if (ansMatch) {
-                        ansIdx = ['A', 'B', 'C', 'D'].indexOf(ansMatch[1].toUpperCase());
-                    } else if (opts.length === 0) {
-                        qText += ' ' + line;
-                    }
-                }
-
-                if (qText && opts.length >= 2) {
-                    while (opts.length < 4) opts.push('Phương án khác');
-                    parsedList.push({
-                        id: idx + 1,
-                        q: qText,
-                        opts: opts.slice(0, 4),
-                        ans: Math.max(0, ansIdx)
-                    });
-                }
-            });
+            parsedList = parseQuestionsFromRawText(raw);
         }
 
         if (parsedList.length < 10) {
@@ -2301,7 +3170,7 @@ D. 112
         }
 
         questionBank = parsedList;
-        localStorage.setItem('pccc_quiz_bank_v1', JSON.stringify(questionBank));
+        localStorage.setItem('pccc_quiz_bank_v2', JSON.stringify(questionBank));
         regenerateDecks(false);
         document.getElementById('modal-bank').classList.add('hidden');
         showToast(`Đã nạp thành công ${questionBank.length} câu hỏi và chia thành 20 bộ đề!`, 'success');
