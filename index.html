@@ -14,12 +14,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        html, body {
+            touch-action: manipulation;
+            -ms-touch-action: manipulation;
+        }
         body {
             font-family: 'Inter', sans-serif;
             background-color: #090d16;
             color: #f8fafc;
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, select {
+            user-select: auto;
+            -webkit-user-select: auto;
         }
         .font-mono-num {
             font-family: 'JetBrains Mono', monospace;
@@ -31,6 +41,7 @@
             border: 1px solid rgba(148, 163, 184, 0.16);
         }
         .option-btn {
+            touch-action: manipulation;
             transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
         }
         .option-btn:active {
@@ -2183,6 +2194,24 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
      * PHẦN 4: KHỞI TẠO & CHIA 20 BỘ ĐỀ NGẪU NHIÊN TỪ 200 CÂU
      * ============================================================================
      */
+    // Chặn hành vi phóng to màn hình khi chạm liên tục 2 lần (double-tap zoom) trên iOS/Android
+    let lastTouchEndTime = 0;
+    document.addEventListener('touchend', function (event) {
+        const now = Date.now();
+        if (now - lastTouchEndTime <= 350) {
+            event.preventDefault();
+            const targetBtn = event.target.closest('button');
+            if (targetBtn && !targetBtn.disabled) {
+                targetBtn.click();
+            }
+        }
+        lastTouchEndTime = now;
+    }, { passive: false });
+
+    document.addEventListener('dblclick', function (event) {
+        event.preventDefault();
+    }, { passive: false });
+
     window.addEventListener('DOMContentLoaded', () => {
         ['pccc_quiz_bank_v1', 'pccc_quiz_bank_v2'].forEach(oldKey => localStorage.removeItem(oldKey));
         const saved = localStorage.getItem(BANK_STORAGE_KEY);
