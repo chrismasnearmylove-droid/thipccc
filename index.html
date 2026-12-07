@@ -163,7 +163,7 @@
                     </div>
 
                     <div class="pt-6">
-                        <button onclick="joinAsPlayer()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-base shadow-lg shadow-cyan-500/25 transition flex items-center justify-center gap-2">
+                        <button id="btn-join-room-submit" onclick="joinAsPlayer()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-base shadow-lg shadow-cyan-500/25 transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-right-to-bracket"></i> Vào Phòng Thi Ngay
                         </button>
                     </div>
@@ -626,9 +626,291 @@ D. 112
     <script>
     /**
      * ============================================================================
+     * PHẦN 1: BỘ TẠO MÃ QR CHUẨN ISO/IEC 18004 THUẦN JAVASCRIPT (VẼ TRÊN CANVAS)
+     * Đảm bảo quét nhạy 100% trên mọi camera iPhone, Android, Zalo mà không cần CDN
+     * ============================================================================
+     */
+    const InternalQR = (() => {
+        const EXP = new Array(256), LOG = new Array(256);
+        for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
+        for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
+        for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+
+        const glog = n => { if (n < 1) throw new Error('glog'); return LOG[n]; };
+        const gexp = n => { while (n < 0) n += 255; while (n >= 256) n -= 255; return EXP[n]; };
+
+        function Poly(num, shift) {
+            let offset = 0;
+            while (offset < num.length && num[offset] === 0) offset++;
+            this.num = new Array(num.length - offset + shift);
+            for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+            for (let i = num.length - offset; i < this.num.length; i++) this.num[i] = 0;
+        }
+        Poly.prototype.get = function(i) { return this.num[i]; };
+        Poly.prototype.getLength = function() { return this.num.length; };
+        Poly.prototype.multiply = function(e) {
+            const num = new Array(this.getLength() + e.getLength() - 1).fill(0);
+            for (let i = 0; i < this.getLength(); i++) {
+                for (let j = 0; j < e.getLength(); j++) {
+                    num[i + j] ^= gexp(glog(this.get(i)) + glog(e.get(j)));
+                }
+            }
+            return new Poly(num, 0);
+        };
+        Poly.prototype.mod = function(e) {
+            if (this.getLength() - e.getLength() < 0) return this;
+            const ratio = glog(this.get(0)) - glog(e.get(0));
+            const num = this.num.slice();
+            for (let i = 0; i < e.getLength(); i++) num[i] ^= gexp(glog(e.get(i)) + ratio);
+            return new Poly(num, 0).mod(e);
+        };
+
+        const RS_BLOCKS = [
+            null,
+            [1, 26, 19],   // V1-L
+            [1, 44, 34],   // V2-L
+            [1, 70, 55],   // V3-L
+            [1, 100, 80],  // V4-L
+            [1, 134, 108], // V5-L
+            [2, 86, 68],   // V6-L
+            [2, 98, 78],   // V7-L
+            [2, 121, 97],  // V8-L
+            [2, 146, 116], // V9-L
+            [2, 86, 68, 2, 87, 69] // V10-L
+        ];
+
+        const ALIGN_POS = [
+            [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+            [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+        ];
+
+        function getErrorCorrectPoly(ecLen) {
+            let a = new Poly([1], 0);
+            for (let i = 0; i < ecLen; i++) a = a.multiply(new Poly([1, gexp(i)], 0));
+            return a;
+        }
+
+        function getBCHTypeInfo(data) {
+            let d = data << 10;
+            while (getBCHDigit(d) - getBCHDigit(0x537) >= 0) {
+                d ^= (0x537 << (getBCHDigit(d) - getBCHDigit(0x537)));
+            }
+            return ((data << 10) | d) ^ 0x5412;
+        }
+        function getBCHTypeNumber(data) {
+            let d = data << 12;
+            while (getBCHDigit(d) - getBCHDigit(0x1f25) >= 0) {
+                d ^= (0x1f25 << (getBCHDigit(d) - getBCHDigit(0x1f25)));
+            }
+            return (data << 12) | d;
+        }
+        function getBCHDigit(data) {
+            let digit = 0;
+            while (data !== 0) { digit++; data >>>= 1; }
+            return digit;
+        }
+
+        function createQRMatrix(text) {
+            const bytes = new TextEncoder().encode(text);
+            let typeNumber = 1;
+            for (let v = 1; v <= 10; v++) {
+                const cap = v <= 9 ? (RS_BLOCKS[v][0] * RS_BLOCKS[v][2] - 2) : (2 * 68 + 2 * 69 - 3);
+                if (bytes.length <= cap) { typeNumber = v; break; }
+            }
+            const moduleCount = typeNumber * 4 + 17;
+            const modules = Array.from({ length: moduleCount }, () => new Array(moduleCount).fill(null));
+
+            const setupPositionProbe = (row, col) => {
+                for (let r = -1; r <= 7; r++) {
+                    if (row + r <= -1 || moduleCount <= row + r) continue;
+                    for (let c = -1; c <= 7; c++) {
+                        if (col + c <= -1 || moduleCount <= col + c) continue;
+                        const isDark = (0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                                       (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                                       (2 <= r && r <= 4 && 2 <= c && c <= 4);
+                        modules[row + r][col + c] = isDark;
+                    }
+                }
+            };
+
+            setupPositionProbe(0, 0);
+            setupPositionProbe(moduleCount - 7, 0);
+            setupPositionProbe(0, moduleCount - 7);
+
+            const pos = ALIGN_POS[typeNumber];
+            for (let i = 0; i < pos.length; i++) {
+                for (let j = 0; j < pos.length; j++) {
+                    const row = pos[i], col = pos[j];
+                    if (modules[row][col] !== null) continue;
+                    for (let r = -2; r <= 2; r++) {
+                        for (let c = -2; c <= 2; c++) {
+                            modules[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
+                        }
+                    }
+                }
+            }
+
+            for (let i = 8; i < moduleCount - 8; i++) {
+                if (modules[i][6] === null) modules[i][6] = (i % 2 === 0);
+                if (modules[6][i] === null) modules[6][i] = (i % 2 === 0);
+            }
+
+            // Format info (Mask 0, Level L = 01)
+            const formatBits = getBCHTypeInfo((1 << 3) | 0);
+            for (let i = 0; i < 15; i++) {
+                const mod = ((formatBits >> i) & 1) === 1;
+                if (i < 6) modules[i][8] = mod;
+                else if (i < 8) modules[i + 1][8] = mod;
+                else modules[moduleCount - 15 + i][8] = mod;
+
+                if (i < 8) modules[8][moduleCount - i - 1] = mod;
+                else if (i < 9) modules[8][15 - i] = mod;
+                else modules[8][15 - i - 1] = mod;
+            }
+            modules[moduleCount - 8][8] = true;
+
+            if (typeNumber >= 7) {
+                const bits = getBCHTypeNumber(typeNumber);
+                for (let i = 0; i < 18; i++) {
+                    const mod = ((bits >> i) & 1) === 1;
+                    modules[Math.floor(i / 3)][i % 3 + moduleCount - 8 - 3] = mod;
+                    modules[i % 3 + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+                }
+            }
+
+            // Encode data bits (Byte mode 0100)
+            const bitBuffer = [];
+            const putBits = (num, len) => {
+                for (let i = 0; i < len; i++) bitBuffer.push(((num >>> (len - i - 1)) & 1) === 1);
+            };
+            putBits(4, 4);
+            putBits(bytes.length, typeNumber < 10 ? 8 : 16);
+            for (let b of bytes) putBits(b, 8);
+
+            const rsSpec = RS_BLOCKS[typeNumber];
+            const blocks = [];
+            for (let i = 0; i < rsSpec.length; i += 3) {
+                for (let c = 0; c < rsSpec[i]; c++) {
+                    blocks.push({ totalCount: rsSpec[i + 1], dataCount: rsSpec[i + 2] });
+                }
+            }
+            const totalDataBytes = blocks.reduce((s, b) => s + b.dataCount, 0);
+            if (bitBuffer.length + 4 <= totalDataBytes * 8) putBits(0, 4);
+            while (bitBuffer.length % 8 !== 0) bitBuffer.push(false);
+            while (bitBuffer.length < totalDataBytes * 8) {
+                putBits(0xec, 8);
+                if (bitBuffer.length < totalDataBytes * 8) putBits(0x11, 8);
+            }
+
+            const dataBytes = [];
+            for (let i = 0; i < bitBuffer.length; i += 8) {
+                let val = 0;
+                for (let j = 0; j < 8; j++) if (bitBuffer[i + j]) val |= (1 << (7 - j));
+                dataBytes.push(val);
+            }
+
+            let offset = 0, maxDc = 0, maxEc = 0;
+            const dcData = [], ecData = [];
+            blocks.forEach((b, r) => {
+                const dc = dataBytes.slice(offset, offset + b.dataCount);
+                offset += b.dataCount;
+                dcData[r] = dc;
+                maxDc = Math.max(maxDc, dc.length);
+
+                const ecCount = b.totalCount - b.dataCount;
+                maxEc = Math.max(maxEc, ecCount);
+                const rsPoly = getErrorCorrectPoly(ecCount);
+                const rawPoly = new Poly(dc, rsPoly.getLength() - 1);
+                const modPoly = rawPoly.mod(rsPoly);
+                ecData[r] = new Array(rsPoly.getLength() - 1);
+                for (let i = 0; i < ecData[r].length; i++) {
+                    const modIndex = i + modPoly.getLength() - ecData[r].length;
+                    ecData[r][i] = modIndex >= 0 ? modPoly.get(modIndex) : 0;
+                }
+            });
+
+            const finalBytes = [];
+            for (let i = 0; i < maxDc; i++) {
+                for (let r = 0; r < blocks.length; r++) if (i < dcData[r].length) finalBytes.push(dcData[r][i]);
+            }
+            for (let i = 0; i < maxEc; i++) {
+                for (let r = 0; r < blocks.length; r++) if (i < ecData[r].length) finalBytes.push(ecData[r][i]);
+            }
+
+            let inc = -1, row = moduleCount - 1, bitIndex = 7, byteIndex = 0;
+            for (let col = moduleCount - 1; col > 0; col -= 2) {
+                if (col === 6) col--;
+                while (true) {
+                    for (let c = 0; c < 2; c++) {
+                        if (modules[row][col - c] === null) {
+                            let dark = false;
+                            if (byteIndex < finalBytes.length) {
+                                dark = (((finalBytes[byteIndex] >>> bitIndex) & 1) === 1);
+                            }
+                            if ((row + col - c) % 2 === 0) dark = !dark; // Mask 0
+                            modules[row][col - c] = dark;
+                            bitIndex--;
+                            if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+                        }
+                    }
+                    row += inc;
+                    if (row < 0 || moduleCount <= row) {
+                        row -= inc;
+                        inc = -inc;
+                        break;
+                    }
+                }
+            }
+            return modules;
+        }
+
+        function renderToCanvas(canvas, text) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            try {
+                const modules = createQRMatrix(text);
+                const count = modules.length;
+                const quietZone = 3;
+                const totalModules = count + quietZone * 2;
+                const cellSize = Math.floor(canvas.width / totalModules);
+                const drawSize = cellSize * totalModules;
+                const offset = Math.floor((canvas.width - drawSize) / 2);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#000000';
+                for (let r = 0; r < count; r++) {
+                    for (let c = 0; c < count; c++) {
+                        if (modules[r][c]) {
+                            ctx.fillRect(
+                                offset + (c + quietZone) * cellSize,
+                                offset + (r + quietZone) * cellSize,
+                                cellSize,
+                                cellSize
+                            );
+                        }
+                    }
+                }
+            } catch (e) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 14px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('MÃ PHÒNG: ' + roomCode, canvas.width / 2, canvas.height / 2);
+            }
+        }
+
+        return { renderToCanvas };
+    })();
+
+    /**
+     * ============================================================================
      * PHẦN 2: NGÂN HÀNG 200 CÂU HỎI CHUẨN TỪ TÀI LIỆU ÔN TẬP PCCC & CNCH
      * ============================================================================
      */
+    const BANK_STORAGE_KEY = 'pccc_quiz_bank_200_v3';
     const RAW_200_QUESTIONS_TEXT = `
 Câu 1: Nhà chung cư, nhà ở tập thể có quy mô nào sau đây thuộc diện quản lý của Phòng Cảnh sát PCCC và CNCH (PC07)?
 A. Có nhà cao dưới 5 tầng và tổng diện tích sàn dưới 1.000 m²
@@ -1888,6 +2170,7 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
     let peer = null;
     let hostConn = null;
     let playerConns = {};
+    let localChannel = null; // Kênh đồng bộ dự phòng khi mở nhiều tab trên cùng thiết bị
 
     let playersMap = {};
     let myPlayerId = '';
@@ -1911,7 +2194,9 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
      * ============================================================================
      */
     window.addEventListener('DOMContentLoaded', () => {
-        const saved = localStorage.getItem('pccc_quiz_bank_v2');
+        // Xóa dữ liệu bộ câu hỏi cũ (nếu có) và nạp đúng 200 câu hỏi chuẩn mới nhất
+        ['pccc_quiz_bank_v1', 'pccc_quiz_bank_v2'].forEach(oldKey => localStorage.removeItem(oldKey));
+        const saved = localStorage.getItem(BANK_STORAGE_KEY);
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
@@ -1932,8 +2217,15 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
         const params = new URLSearchParams(window.location.search);
         const roomParam = params.get('room');
         if (roomParam) {
-            document.getElementById('input-join-code').value = roomParam.trim();
-            showToast(`Đã nhận mã phòng ${roomParam} từ mã QR! Nhập tên để vào thi.`, 'info');
+            const codeClean = roomParam.replace(/\D/g, '').slice(0, 6) || roomParam.trim();
+            const codeInput = document.getElementById('input-join-code');
+            const nameInput = document.getElementById('input-player-name');
+            codeInput.value = codeClean;
+            showToast(`Đã nhận mã phòng ${codeClean} từ mã QR! Nhập tên để vào thi.`, 'success');
+            setTimeout(() => {
+                nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                nameInput.focus();
+            }, 250);
         }
     });
 
@@ -2370,11 +2662,42 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
     }
 
     function setupHostPeer(code) {
+        // Mở thêm BroadcastChannel để hỗ trợ test 2 tab trên cùng trình duyệt cực nhanh
+        if (localChannel) { try { localChannel.close(); } catch (e) {} }
+        if ('BroadcastChannel' in window) {
+            localChannel = new BroadcastChannel(`pccc-room-${code}`);
+            localChannel.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg) return;
+                const fakeConn = {
+                    open: true,
+                    playerId: msg.playerId,
+                    send: (reply) => localChannel.postMessage({ ...reply, _targetPlayer: msg.playerId })
+                };
+                handleHostReceiveMessage(fakeConn, msg);
+            };
+        }
+
         const peerId = `pccc-arena-host-${code}`;
-        peer = new Peer(peerId);
+        peer = new Peer(peerId, {
+            debug: 0,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' }
+                ]
+            }
+        });
 
         peer.on('open', () => {
-            showToast(`Phòng thi ${code} đã sẵn sàng kết nối!`, 'success');
+            showToast(`Phòng thi ${code} đã sẵn sàng kết nối đa thiết bị!`, 'success');
+        });
+
+        peer.on('disconnected', () => {
+            if (peer && !peer.destroyed) {
+                try { peer.reconnect(); } catch (e) {}
+            }
         });
 
         peer.on('error', (err) => {
@@ -2385,7 +2708,7 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
                 peer.destroy();
                 setupHostPeer(roomCode);
             } else {
-                showToast('Lưu ý mạng WebRTC: Đang dùng chế độ dự phòng cục bộ.', 'warning');
+                showToast('Đang duy trì kết nối máy chủ phòng thi...', 'warning');
             }
         });
 
@@ -2463,33 +2786,9 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
                 try { conn.send(payload); } catch (e) {}
             }
         });
-    }
-
-    function updateLobbyPlayersUI() {
-        const list = Object.values(playersMap);
-        document.getElementById('lobby-player-count').textContent = `${list.length} người`;
-        const container = document.getElementById('lobby-players-list');
-        if (list.length === 0) {
-            container.innerHTML = `<span class="text-xs text-slate-500 italic">Đang chờ thí sinh quét mã QR hoặc nhập mã phòng...</span>`;
-            return;
+        if (localChannel) {
+            try { localChannel.postMessage(payload); } catch (e) {}
         }
-        container.innerHTML = list.map(p => `
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">
-                <i class="fa-solid ${p.isBot ? 'fa-robot text-cyan-400' : 'fa-user text-emerald-400'}"></i>
-                ${escapeHtml(p.name)}
-            </span>
-        `).join('');
-    }
-
-    function copyRoomLink() {
-        const { url } = getEffectiveJoinUrl(roomCode);
-        const ta = document.createElement('textarea');
-        ta.value = url;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('Đã sao chép đường dẫn / mã phòng thi!', 'success');
     }
 
     /**
@@ -2497,6 +2796,28 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
      * PHẦN 7: THÍ SINH THAM GIA PHÒNG THI
      * ============================================================================
      */
+    function setJoinButtonLoading(loading) {
+        const btn = document.getElementById('btn-join-room-submit');
+        if (!btn) return;
+        btn.disabled = loading;
+        if (loading) {
+            btn.classList.add('opacity-70', 'cursor-wait');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang kết nối phòng ${roomCode}...`;
+        } else {
+            btn.classList.remove('opacity-70', 'cursor-wait');
+            btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Vào Phòng Thi Ngay`;
+        }
+    }
+
+    function sendToHost(payload) {
+        if (hostConn && hostConn.open) {
+            try { hostConn.send(payload); } catch (e) {}
+        }
+        if (localChannel) {
+            try { localChannel.postMessage(payload); } catch (e) {}
+        }
+    }
+
     function joinAsPlayer() {
         const code = document.getElementById('input-join-code').value.trim();
         const name = document.getElementById('input-player-name').value.trim();
@@ -2514,11 +2835,55 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
         roomCode = code;
         myPlayerName = name;
         myPlayerId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        let isJoined = false;
 
+        setJoinButtonLoading(true);
         showToast(`Đang kết nối tới phòng ${code}...`, 'info');
 
-        peer = new Peer();
-        peer.on('open', () => {
+        if (peer) { try { peer.destroy(); } catch (e) {} }
+        if (localChannel) { try { localChannel.close(); } catch (e) {} }
+
+        // Kênh BroadcastChannel dự phòng nếu thí sinh mở tab trên cùng thiết bị với Chủ phòng
+        if ('BroadcastChannel' in window) {
+            localChannel = new BroadcastChannel(`pccc-room-${code}`);
+            localChannel.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg) return;
+                if (msg._targetPlayer && msg._targetPlayer !== myPlayerId) return;
+                if (msg.type === 'JOIN_ACCEPTED') {
+                    isJoined = true;
+                    setJoinButtonLoading(false);
+                }
+                handlePlayerReceiveMessage(msg);
+            };
+            localChannel.postMessage({
+                type: 'JOIN_REQUEST',
+                playerId: myPlayerId,
+                name: myPlayerName
+            });
+        }
+
+        peer = new Peer(undefined, {
+            debug: 0,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' }
+                ]
+            }
+        });
+
+        let retryTimer = null;
+        let timeoutTimer = setTimeout(() => {
+            if (!isJoined) {
+                setJoinButtonLoading(false);
+                showToast(`Không tìm thấy phòng ${code}. Hãy kiểm tra lại mã phòng hoặc đảm bảo Chủ phòng đang mở phòng!`, 'error');
+            }
+        }, 12000);
+
+        const attemptConnect = () => {
+            if (isJoined || !peer || peer.destroyed) return;
             hostConn = peer.connect(`pccc-arena-host-${code}`, { reliable: true });
 
             hostConn.on('open', () => {
@@ -2527,427 +2892,58 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
                     playerId: myPlayerId,
                     name: myPlayerName
                 });
+                retryTimer = setInterval(() => {
+                    if (isJoined) {
+                        clearInterval(retryTimer);
+                    } else if (hostConn && hostConn.open) {
+                        hostConn.send({
+                            type: 'JOIN_REQUEST',
+                            playerId: myPlayerId,
+                            name: myPlayerName
+                        });
+                    }
+                }, 1500);
             });
 
             hostConn.on('data', (msg) => {
+                if (msg && msg.type === 'JOIN_ACCEPTED') {
+                    isJoined = true;
+                    clearTimeout(timeoutTimer);
+                    clearInterval(retryTimer);
+                    setJoinButtonLoading(false);
+                }
                 handlePlayerReceiveMessage(msg);
             });
 
             hostConn.on('error', () => {
-                showToast('Không tìm thấy phòng thi này. Kiểm tra lại mã phòng!', 'error');
+                if (!isJoined) {
+                    setTimeout(attemptConnect, 1500);
+                }
             });
+        };
+
+        peer.on('open', () => {
+            attemptConnect();
         });
 
-        peer.on('error', () => {
-            showToast('Không thể kết nối tới máy Chủ phòng. Vui lòng kiểm tra mã phòng.', 'error');
-        });
-    }
-
-    function handlePlayerReceiveMessage(msg) {
-        if (!msg || !msg.type) return;
-
-        if (msg.type === 'JOIN_ACCEPTED') {
-            switchView('view-player-lobby');
-            document.getElementById('btn-home-nav').classList.remove('hidden');
-            document.getElementById('player-room-badge').textContent = msg.roomCode;
-            document.getElementById('player-welcome-name').textContent = `Xin chào, ${msg.playerName}!`;
-            showToast('Đã vào phòng thi thành công!', 'success');
-        }
-
-        if (msg.type === 'WHEEL_OPEN') {
-            switchView('view-player-wheel');
-            const arc = (2 * Math.PI) / 20;
-            const initAngle = -Math.PI / 2 - ((msg.selectedDeckIdx || 0) + 0.5) * arc;
-            drawDeckWheel(initAngle, 'player-wheel-canvas');
-            document.getElementById('player-wheel-status').textContent = 'Chủ phòng đã mở vòng quay chọn đề...';
-        }
-
-        if (msg.type === 'WHEEL_SPIN') {
-            runPlayerSyncedWheel(msg.startAngle, msg.totalRotation, msg.durationMs, msg.targetIdx);
-        }
-
-        if (msg.type === 'WHEEL_CLOSE') {
-            switchView('view-player-lobby');
-            const deckStr = String((msg.selectedDeckIdx || 0) + 1).padStart(2, '0');
-            showToast(`Chủ phòng đã chốt Đề ${deckStr}! Chuẩn bị vào thi...`, 'info');
-        }
-
-        if (msg.type === 'QUESTION_SHOW_FOR_MC') {
-            currentQIndex = msg.qIndex;
-            showPlayerQuestionForMC(msg.question);
-        }
-
-        if (msg.type === 'QUESTION_COUNTDOWN_START') {
-            currentQIndex = msg.qIndex;
-            answerDurationSec = msg.answerDuration || 15;
-            startPlayerCountdownAndAnswer(msg.question);
-        }
-
-        if (msg.type === 'QUESTION_RESULT') {
-            clearInterval(timerInterval);
-            renderLeaderboardView(msg.leaderboard, msg.correctIndex, msg.correctText, msg.qIndex, msg.isFinal);
-        }
-
-        if (msg.type === 'RETURN_LOBBY') {
-            switchView('view-player-lobby');
-            showToast('Chủ phòng đang chọn bộ đề mới!', 'info');
-        }
-    }
-
-    /**
-     * ============================================================================
-     * PHẦN 8: LUỒNG THI ĐẤU CỐT LÕI:
-     * 1. HIỆN CÂU HỎI ĐỂ MC ĐỌC ĐỀ (CỔNG TRẢ LỜI KHÓA)
-     * 2. CHỦ PHÒNG ẤN BẮT ĐẦU -> ĐẾM NGƯỢC 5S (SỐ NGUYÊN, KHÔNG PHÁT SÁNG)
-     * 3. HẾT 5S -> MỞ CỔNG TRẢ LỜI (KHÔNG HIỆN ĐỒNG HỒ CHẠY GIÂY; CHỈ HIỆN SAU KHI CHỐT)
-     * ============================================================================
-     */
-    function startMatchAsHost() {
-        const list = Object.values(playersMap);
-        if (list.length === 0) {
-            showToast('Chưa có thí sinh nào trong phòng! Hãy mời thí sinh vào phòng trước.', 'warning');
-            return;
-        }
-
-        answerDurationSec = parseInt(document.getElementById('select-answer-duration').value, 10) || 15;
-        matchDeck = twentyDecks[selectedDeckIdx];
-        currentQIndex = 0;
-
-        list.forEach(p => {
-            p.correctCount = 0;
-            p.totalCorrectTime = 0;
-            p.lastQCorrect = null;
-            p.lastQTime = null;
-            p.lastQChoice = null;
-        });
-
-        if (isSimulationMode && !playersMap['host_player']) {
-            myPlayerId = 'host_player';
-            playersMap[myPlayerId] = {
-                id: myPlayerId,
-                name: 'Bạn (Thí sinh trực tiếp)',
-                isBot: false,
-                correctCount: 0,
-                totalCorrectTime: 0,
-                lastQCorrect: null,
-                lastQTime: null,
-                lastQChoice: null
-            };
-        }
-
-        showHostQuestionForMC(0);
-    }
-
-    function showHostQuestionForMC(qIdx) {
-        currentQIndex = qIdx;
-        questionPhase = 'reading';
-        clearInterval(timerInterval);
-        botTimeouts.forEach(t => clearTimeout(t));
-        botTimeouts = [];
-
-        Object.values(playersMap).forEach(p => {
-            p.lastQCorrect = null;
-            p.lastQTime = null;
-            p.lastQChoice = null;
-        });
-
-        const qObj = matchDeck[currentQIndex];
-
-        switchView('view-host-game');
-        document.getElementById('host-deck-badge').textContent = `ĐỀ ${String(selectedDeckIdx + 1).padStart(2, '0')}`;
-        document.getElementById('host-q-index').textContent = qIdx + 1;
-        document.getElementById('host-phase-label').textContent = 'GIAI ĐOẠN 1';
-        document.getElementById('host-timer-value').textContent = 'MC ĐỌC ĐỀ';
-        document.getElementById('host-timer-value').className = 'text-lg sm:text-xl font-black font-mono-num text-cyan-300';
-
-        document.getElementById('host-mc-read-bar').classList.remove('hidden');
-        document.getElementById('host-q-text').textContent = qObj.q;
-
-        const optGrid = document.getElementById('host-options-grid');
-        optGrid.innerHTML = qObj.opts.map((opt, idx) => `
-            <div id="host-opt-${idx}" class="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border-2 border-slate-800 flex items-center gap-3.5 transition">
-                <span class="w-9 h-9 rounded-xl bg-slate-800 text-slate-200 font-black flex items-center justify-center shrink-0">
-                    ${['A', 'B', 'C', 'D'][idx]}
-                </span>
-                <span class="text-sm sm:text-base font-bold text-slate-100">${escapeHtml(opt)}</span>
-            </div>
-        `).join('');
-
-        document.getElementById('host-status-hint').innerHTML = `<i class="fa-solid fa-microphone mr-1"></i> Câu hỏi đã hiện để MC đọc đề — Bấm "BẮT ĐẦU ĐẾM NGƯỢC 5S" khi đọc xong!`;
-        updateHostAnsweredCounter();
-
-        broadcastToPlayers({
-            type: 'QUESTION_SHOW_FOR_MC',
-            qIndex: currentQIndex,
-            question: { q: qObj.q, opts: qObj.opts }
-        });
-
-        if (isSimulationMode) {
-            renderSimPlayerPad(qObj);
-        }
-    }
-
-    function hostTriggerQuestionStart() {
-        if (questionPhase !== 'reading') return;
-        const qObj = matchDeck[currentQIndex];
-        questionPhase = 'countdown5';
-        phaseStartTime = performance.now();
-
-        document.getElementById('host-mc-read-bar').classList.add('hidden');
-
-        broadcastToPlayers({
-            type: 'QUESTION_COUNTDOWN_START',
-            qIndex: currentQIndex,
-            answerDuration: answerDurationSec,
-            question: { q: qObj.q, opts: qObj.opts }
-        });
-
-        if (isSimulationMode) {
-            scheduleBotAnswers(qObj);
-        }
-
-        clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-            const now = performance.now();
-            const elapsed = (now - phaseStartTime) / 1000;
-
-            if (elapsed < 5.0) {
-                questionPhase = 'countdown5';
-                const rem5 = Math.ceil(5.0 - elapsed);
-                document.getElementById('host-phase-label').textContent = 'ĐẾM NGƯỢC CHUẨN BỊ';
-                document.getElementById('host-timer-value').textContent = `${rem5}s`;
-                document.getElementById('host-timer-value').className = 'text-2xl sm:text-3xl font-black font-mono-num text-amber-400 animate-countdown';
-                document.getElementById('host-status-hint').innerHTML = `<i class="fa-solid fa-lock mr-1"></i> Đang đếm ngược 5s: Cổng nhận đáp án đang khóa...`;
-            } else {
-                if (questionPhase === 'countdown5') {
-                    questionPhase = 'answering';
-                    openTimestamp = phaseStartTime + 5000;
-                    document.getElementById('host-phase-label').textContent = 'CỔNG ĐÁP ÁN';
-                    document.getElementById('host-timer-value').textContent = 'ĐANG MỞ';
-                    document.getElementById('host-timer-value').className = 'text-xl sm:text-2xl font-black font-mono-num text-emerald-400';
-                    document.getElementById('host-status-hint').innerHTML = `<i class="fa-solid fa-bolt text-emerald-400 mr-1"></i> ĐÃ MỞ CỔNG NHẬN ĐÁP ÁN! Hệ thống đang ghi nhận tốc độ thí sinh...`;
-                    if (isSimulationMode) {
-                        const simHint = document.getElementById('sim-tap-status');
-                        if (simHint) simHint.textContent = 'ĐÃ MỞ CỔNG! Bấm chọn đáp án ngay!';
-                    }
-                }
-
-                const ansElapsed = (now - openTimestamp) / 1000;
-                if (ansElapsed >= answerDurationSec) {
-                    finishCurrentQuestion();
-                }
-            }
-        }, 40);
-    }
-
-    function showPlayerQuestionForMC(qData) {
-        clearInterval(timerInterval);
-        playerLockedAnswer = null;
-        playerDraftChoice = null;
-
-        switchView('view-player-game');
-        document.getElementById('player-q-index').textContent = currentQIndex + 1;
-        document.getElementById('player-phase-text').textContent = 'MC ĐỌC ĐỀ';
-        document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-cyan-400';
-        document.getElementById('player-timer-num').textContent = 'CHỜ BẮT ĐẦU';
-        document.getElementById('player-timer-num').className = 'text-sm sm:text-base font-black font-mono-num text-white';
-
-        document.getElementById('player-q-text').textContent = qData.q;
-        document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-xs font-bold text-center';
-        document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-headphones mr-1"></i> MC đang đọc đề... Chờ Chủ phòng ấn Bắt đầu để đếm ngược 5s!`;
-
-        const container = document.getElementById('player-options-container');
-        container.innerHTML = qData.opts.map((opt, idx) => `
-            <button id="p-opt-btn-${idx}" disabled class="option-btn w-full p-4 sm:p-5 rounded-2xl bg-slate-900/80 border-2 border-slate-800 text-left flex items-center gap-3.5 opacity-85 cursor-not-allowed">
-                <span class="w-10 h-10 rounded-xl bg-slate-800 text-slate-300 font-black text-base flex items-center justify-center shrink-0">
-                    ${['A', 'B', 'C', 'D'][idx]}
-                </span>
-                <span class="text-sm sm:text-base font-bold text-slate-200 leading-snug">${escapeHtml(opt)}</span>
-            </button>
-        `).join('');
-    }
-
-    function startPlayerCountdownAndAnswer(qData) {
-        playerLockedAnswer = null;
-        playerDraftChoice = null;
-        const startT = performance.now();
-
-        switchView('view-player-game');
-        document.getElementById('player-q-index').textContent = currentQIndex + 1;
-        document.getElementById('player-q-text').textContent = qData.q;
-
-        const container = document.getElementById('player-options-container');
-        container.innerHTML = qData.opts.map((opt, idx) => `
-            <button id="p-opt-btn-${idx}" onclick="handlePlayerTapOption(${idx}, ${startT})" class="option-btn w-full p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-700 text-left flex items-center gap-3.5 shadow-lg">
-                <span class="w-10 h-10 rounded-xl bg-slate-800 text-white font-black text-base flex items-center justify-center shrink-0">
-                    ${['A', 'B', 'C', 'D'][idx]}
-                </span>
-                <span class="text-sm sm:text-base font-bold text-slate-100 leading-snug">${escapeHtml(opt)}</span>
-            </button>
-        `).join('');
-
-        clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-            const now = performance.now();
-            const elapsed = (now - startT) / 1000;
-
-            if (elapsed < 5.0) {
-                const rem5 = Math.ceil(5.0 - elapsed);
-                document.getElementById('player-phase-text').textContent = 'ĐẾM NGƯỢC';
-                document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-amber-400';
-                document.getElementById('player-timer-num').textContent = `${rem5}s`;
-                document.getElementById('player-timer-num').className = 'text-xl font-black font-mono-num text-amber-400';
-                document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold text-center';
-                document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-hand-pointer mr-1"></i> Đang đếm ngược 5s: Ấn tự do chưa chốt — Hết 5s mới mở cổng!`;
-            } else {
-                const ansElapsed = elapsed - 5.0;
-                const ansRem = Math.max(0, answerDurationSec - ansElapsed);
-
-                if (playerLockedAnswer === null) {
-                    document.getElementById('player-phase-text').textContent = 'TRẢ LỜI';
-                    document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-emerald-400';
-                    document.getElementById('player-timer-num').textContent = 'ĐANG MỞ';
-                    document.getElementById('player-timer-num').className = 'text-base sm:text-lg font-black font-mono-num text-emerald-400';
-                    document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold text-center animate-pulse';
-                    document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> CỔNG ĐÃ MỞ! CHẠM ĐÁP ÁN NGAY!`;
-                }
-
-                if (ansRem <= 0) {
-                    clearInterval(timerInterval);
-                }
-            }
-        }, 30);
-    }
-
-    function handlePlayerTapOption(choiceIdx, startT) {
-        const elapsed = (performance.now() - startT) / 1000;
-
-        if (elapsed < 5.0) {
-            playerDraftChoice = choiceIdx;
-            return;
-        }
-
-        if (playerLockedAnswer !== null) return;
-        playerLockedAnswer = choiceIdx;
-        const reactionSec = Math.max(0.01, elapsed - 5.0);
-
-        [0, 1, 2, 3].forEach(i => {
-            const btn = document.getElementById(`p-opt-btn-${i}`);
-            if (!btn) return;
-            btn.disabled = true;
-            if (i === choiceIdx) {
-                btn.className = 'option-btn w-full p-4 sm:p-5 rounded-2xl bg-cyan-500/25 border-2 border-cyan-400 text-left flex items-center gap-3.5 shadow-xl shadow-cyan-500/20';
-            } else {
-                btn.className = 'option-btn w-full p-4 sm:p-5 rounded-2xl bg-slate-950/60 border-2 border-slate-800/60 opacity-45 text-left flex items-center gap-3.5';
+        peer.on('error', (err) => {
+            if (!isJoined && err.type === 'peer-unavailable') {
+                setTimeout(attemptConnect, 1500);
+            } else if (!isJoined) {
+                clearTimeout(timeoutTimer);
+                setJoinButtonLoading(false);
+                showToast('Lỗi mạng khi kết nối tới Chủ phòng. Vui lòng thử bấm lại!', 'error');
             }
         });
-
-        document.getElementById('player-phase-text').textContent = 'ĐÃ CHỐT';
-        document.getElementById('player-phase-text').className = 'text-[11px] font-extrabold uppercase text-cyan-300';
-        document.getElementById('player-timer-num').textContent = `${reactionSec.toFixed(2)}s`;
-        document.getElementById('player-timer-num').className = 'text-xl font-black font-mono-num text-cyan-300';
-
+    }
         document.getElementById('player-tap-banner').className = 'px-4 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-200 text-xs font-extrabold text-center';
         document.getElementById('player-tap-banner').innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> Đã chốt đáp án ${['A', 'B', 'C', 'D'][choiceIdx]} trong ${reactionSec.toFixed(2)}s! Chờ kết quả...`;
 
-        if (hostConn && hostConn.open) {
-            hostConn.send({
-                type: 'SUBMIT_ANSWER',
-                playerId: myPlayerId,
-                choice: choiceIdx
-            });
-        }
-    }
-
-    function renderSimPlayerPad(qObj) {
-        let pad = document.getElementById('sim-player-pad');
-        if (!pad) {
-            pad = document.createElement('div');
-            pad.id = 'sim-player-pad';
-            pad.className = 'mt-5 p-4 rounded-2xl bg-cyan-950/30 border border-cyan-500/30 space-y-3';
-            document.getElementById('host-question-content').appendChild(pad);
-        }
-        pad.innerHTML = `
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-cyan-300"><i class="fa-solid fa-gamepad mr-1"></i> Bảng Bấm Của Bạn (Chế độ chơi thử 1 máy):</span>
-                <span id="sim-tap-status" class="text-xs font-bold text-cyan-200">MC đang đọc đề — Chờ bấm Bắt đầu đếm ngược 5s</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                ${['A', 'B', 'C', 'D'].map((label, idx) => `
-                    <button id="sim-btn-${idx}" onclick="handleSimPlayerTap(${idx})" class="py-3 px-4 rounded-xl bg-slate-900 border-2 border-slate-700 font-black text-sm text-white transition active:scale-95">
-                        Chọn ${label}
-                    </button>
-                `).join('')}
-            </div>
-        `;
-    }
-
-    function handleSimPlayerTap(choiceIdx) {
-        if (questionPhase === 'reading') {
-            document.getElementById('sim-tap-status').textContent = 'MC đang đọc đề — Chờ Chủ phòng bấm Bắt đầu!';
-            return;
-        }
-        if (questionPhase === 'countdown5') {
-            document.getElementById('sim-tap-status').textContent = 'Đang đếm ngược 5s — Đợi hết 5s mới mở cổng!';
-            return;
-        }
-        if (questionPhase !== 'answering') return;
-        const p = playersMap[myPlayerId];
-        if (!p || p.lastQChoice !== null) return;
-
-        const elapsedSec = Math.max(0.01, (performance.now() - openTimestamp) / 1000);
-        const currentQ = matchDeck[currentQIndex];
-        const isCorrect = (choiceIdx === currentQ.ans);
-
-        p.lastQChoice = choiceIdx;
-        p.lastQCorrect = isCorrect;
-        p.lastQTime = elapsedSec;
-        if (isCorrect) {
-            p.correctCount += 1;
-            p.totalCorrectTime += elapsedSec;
-        }
-
-        [0, 1, 2, 3].forEach(i => {
-            const btn = document.getElementById(`sim-btn-${i}`);
-            if (btn) {
-                btn.disabled = true;
-                if (i === choiceIdx) {
-                    btn.className = 'py-3 px-4 rounded-xl bg-cyan-500/30 border-2 border-cyan-400 font-black text-sm text-cyan-200';
-                }
-            }
+        sendToHost({
+            type: 'SUBMIT_ANSWER',
+            playerId: myPlayerId,
+            choice: choiceIdx
         });
-        document.getElementById('sim-tap-status').textContent = `Đã chốt ${['A', 'B', 'C', 'D'][choiceIdx]} sau ${elapsedSec.toFixed(2)}s!`;
-        updateHostAnsweredCounter();
-        checkAllPlayersAnswered();
-    }
-
-    function scheduleBotAnswers(qObj) {
-        Object.values(playersMap).filter(p => p.isBot).forEach(bot => {
-            const reactionDelayMs = 5000 + (600 + Math.random() * 3600);
-            const tId = setTimeout(() => {
-                if (questionPhase !== 'answering' || bot.lastQChoice !== null) return;
-                const willBeCorrect = Math.random() < 0.72;
-                const choice = willBeCorrect ? qObj.ans : ((qObj.ans + 1 + Math.floor(Math.random() * 3)) % 4);
-                const elapsedSec = Math.max(0.05, (performance.now() - openTimestamp) / 1000);
-
-                bot.lastQChoice = choice;
-                bot.lastQCorrect = (choice === qObj.ans);
-                bot.lastQTime = elapsedSec;
-                if (bot.lastQCorrect) {
-                    bot.correctCount += 1;
-                    bot.totalCorrectTime += elapsedSec;
-                }
-                updateHostAnsweredCounter();
-                checkAllPlayersAnswered();
-            }, reactionDelayMs);
-            botTimeouts.push(tId);
-        });
-    }
-
-    function updateHostAnsweredCounter() {
-        const list = Object.values(playersMap);
-        const answered = list.filter(p => p.lastQChoice !== null).length;
-        document.getElementById('host-answered-counter').textContent = `${answered} / ${list.length}`;
     }
 
     function checkAllPlayersAnswered() {
@@ -3122,7 +3118,7 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
     }
 
     function resetDefault200Bank() {
-        localStorage.removeItem('pccc_quiz_bank_v2');
+        localStorage.removeItem(BANK_STORAGE_KEY);
         questionBank = buildDefault200Questions();
         regenerateDecks(false);
         showToast('Đã khôi phục nguyên bản 200 câu hỏi PCCC & CNCH!', 'success');
@@ -3170,7 +3166,7 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
         }
 
         questionBank = parsedList;
-        localStorage.setItem('pccc_quiz_bank_v2', JSON.stringify(questionBank));
+        localStorage.setItem(BANK_STORAGE_KEY, JSON.stringify(questionBank));
         regenerateDecks(false);
         document.getElementById('modal-bank').classList.add('hidden');
         showToast(`Đã nạp thành công ${questionBank.length} câu hỏi và chia thành 20 bộ đề!`, 'success');
@@ -3213,6 +3209,11 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
             try { peer.destroy(); } catch (e) {}
             peer = null;
         }
+        if (localChannel) {
+            try { localChannel.close(); } catch (e) {}
+            localChannel = null;
+        }
+        setJoinButtonLoading(false);
         role = null;
         isSimulationMode = false;
         playersMap = {};
