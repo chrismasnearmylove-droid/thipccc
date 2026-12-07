@@ -3122,7 +3122,8 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
             const elapsed = (performance.now() - phaseStartTime) / 1000;
             if (questionPhase === 'countdown5') {
                 const rem = Math.max(0, 5 - elapsed);
-                document.getElementById('host-timer-value').textContent = `${rem.toFixed(1)}s`;
+                const countInt = Math.max(1, Math.ceil(rem));
+                document.getElementById('host-timer-value').textContent = `${countInt}`;
                 if (rem <= 0) {
                     openAnsweringGateAsHost();
                 }
@@ -3221,7 +3222,8 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
         timerInterval = setInterval(() => {
             const elapsed = (performance.now() - phaseStartTime) / 1000;
             const rem = Math.max(0, 5 - elapsed);
-            document.getElementById('player-timer-num').textContent = `${rem.toFixed(1)}s`;
+            const countInt = Math.max(1, Math.ceil(rem));
+            document.getElementById('player-timer-num').textContent = `${countInt}`;
 
             if (rem <= 0) {
                 clearInterval(timerInterval);
@@ -3262,15 +3264,6 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
     function handlePlayerTapOption(choiceIdx) {
         if (questionPhase === 'reading' || questionPhase === 'countdown5') {
             playerDraftChoice = choiceIdx;
-            for (let i = 0; i < 4; i++) {
-                const btn = document.getElementById(`player-opt-btn-${i}`);
-                if (!btn) continue;
-                if (i === choiceIdx) {
-                    btn.classList.add('border-slate-500', 'bg-slate-800');
-                } else {
-                    btn.classList.remove('border-slate-500', 'bg-slate-800');
-                }
-            }
             return;
         }
 
