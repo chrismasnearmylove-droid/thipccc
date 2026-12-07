@@ -2814,7 +2814,14 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
             const p = playersMap[msg.playerId];
             if (!p || p.lastQChoice !== null) return;
 
-            const elapsedSec = Math.max(0.01, (performance.now() - openTimestamp) / 1000);
+            const hostMeasuredSec = Math.max(0.01, (performance.now() - openTimestamp) / 1000);
+            const clientReportedSec = typeof msg.reactionSec === 'number' && isFinite(msg.reactionSec)
+                ? Math.max(0.01, Math.min(answerDurationSec, msg.reactionSec))
+                : hostMeasuredSec;
+            // Ưu tiên dùng đúng thời gian phản xạ đo tại máy thí sinh (nếu không lệch bất thường quá 2s do trễ mạng)
+            const elapsedSec = Math.abs(hostMeasuredSec - clientReportedSec) <= 2.0
+                ? Number(clientReportedSec.toFixed(2))
+                : Number(hostMeasuredSec.toFixed(2));
             const currentQ = matchDeck[currentQIndex];
             const isCorrect = (msg.choice === currentQ.ans);
 
@@ -2823,7 +2830,7 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
             p.lastQTime = elapsedSec;
             if (isCorrect) {
                 p.correctCount += 1;
-                p.totalCorrectTime += elapsedSec;
+                p.totalCorrectTime = Number((p.totalCorrectTime + elapsedSec).toFixed(2));
             }
 
             updateHostAnsweredCounter();
@@ -3299,7 +3306,7 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
         if (questionPhase !== 'answering' || playerLockedAnswer !== null) return;
 
         playerLockedAnswer = choiceIdx;
-        const reactionSec = Math.max(0.01, (performance.now() - openTimestamp) / 1000);
+        const reactionSec = Number(Math.max(0.01, (performance.now() - openTimestamp) / 1000).toFixed(2));
 
         for (let i = 0; i < 4; i++) {
             const btn = document.getElementById(`player-opt-btn-${i}`);
@@ -3317,7 +3324,8 @@ D. Thanh tra Sở Lao động - Thương binh và Xã hội
         sendToHost({
             type: 'SUBMIT_ANSWER',
             playerId: myPlayerId,
-            choice: choiceIdx
+            choice: choiceIdx,
+            reactionSec: reactionSec
         });
     }
 
